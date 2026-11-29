@@ -1,13 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Headphones, Keyboard, Monitor, Mouse, Store } from 'lucide-react';
+import { EXTRA_CATALOG_IMAGES } from '../data/extraCatalogImages';
 import { CategoryId } from '../types';
 
 function resolveAssetUrl(src: string): string {
   if (!src) return '';
-  if (/^(https?:|data:|blob:)/i.test(src)) return src;
+  const mapped = EXTRA_CATALOG_IMAGES[src] ?? src;
+  if (/^(https?:|data:|blob:)/i.test(mapped)) return mapped;
   const base = import.meta.env.BASE_URL || '/';
   const normalizedBase = base.endsWith('/') ? base : `${base}/`;
-  const cleanSrc = src.startsWith('/') ? src.slice(1) : src;
+  const cleanSrc = mapped.startsWith('/') ? mapped.slice(1) : mapped;
   return `${normalizedBase}${cleanSrc}`;
 }
 

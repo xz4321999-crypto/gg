@@ -8,36 +8,20 @@ import {
 } from '../types';
 import { AUDIO_AND_MICS_PRODUCTS } from './products/audioAndMics';
 import { DESK_AND_CABLES_PRODUCTS } from './products/deskAndCables';
+import { EXTRA_CATALOG_IMAGES } from './extraCatalogImages';
 import { KEYBOARDS_AND_CAPS_PRODUCTS } from './products/keyboardsAndCaps';
 import { MICE_AND_PADS_PRODUCTS } from './products/miceAndPads';
-import logoImg from '../assets/store/logo.jpg';
-import heroImg from '../assets/store/hero.jpg';
-import micePadsImg from '../assets/store/cat-mice-pads.jpg';
-import keyboardsCapsImg from '../assets/store/cat-keyboards-caps.jpg';
-import headsetsAudioImg from '../assets/store/cat-headsets-audio.jpg';
-import deskSetupHubsImg from '../assets/store/cat-desk-hubs.jpg';
-import storefrontImg from '../assets/store/storefront.jpg';
-import setupLightbarImg from '../assets/store/setup-lightbar.jpg';
-import setupStreamdeckImg from '../assets/store/setup-streamdeck.jpg';
-
-export const STORE_ASSETS = {
-  logo: logoImg,
-  hero: heroImg,
-  micePads: micePadsImg,
-  keyboardsCaps: keyboardsCapsImg,
-  headsetsAudio: headsetsAudioImg,
-  deskSetupHubs: deskSetupHubsImg,
-  storefront: storefrontImg,
-  setupLightbar: setupLightbarImg,
-  setupStreamdeck: setupStreamdeckImg,
-};
+export { STORE_ASSETS } from './storeAssets';
 
 export const PRODUCTS: Product[] = [
   ...MICE_AND_PADS_PRODUCTS,
   ...KEYBOARDS_AND_CAPS_PRODUCTS,
   ...AUDIO_AND_MICS_PRODUCTS,
   ...DESK_AND_CABLES_PRODUCTS,
-];
+].map((product) => ({
+  ...product,
+  image: EXTRA_CATALOG_IMAGES[product.image] ?? product.image,
+}));
 
 export const CATEGORIES: {
   id: CategoryId;

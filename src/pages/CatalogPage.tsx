@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Check,
@@ -22,6 +22,32 @@ interface CatalogPageProps {
   onNavigate: (page: PageId) => void;
 }
 
+function isMousepadProduct(product: Product): boolean {
+  if (product.category !== CategoryId.MiceAndPads) return false;
+  return /mousepad|mouse pad|desk mat|desk-mat|powerplay|g840|g640|gigantus|atlas tempered|elements (ice|fire)|stitch cloth|qck|artisan|pulsefire mat|fury s|moonstone|scabbard/i.test(
+    `${product.id} ${product.name}`
+  );
+}
+
+function getAudioSubType(product: Product): 'headsets' | 'speakers' | 'mics' {
+  const haystack = `${product.id} ${product.name}`;
+  if (
+    /microphone|\bmic\b|quadcast|duocast|solocast|yeti|seiren|alias|quantum stream|carnyx|strix-magnus|strix magnus/i.test(
+      haystack
+    )
+  ) {
+    return 'mics';
+  }
+  if (
+    /speaker|soundbar|subwoofer|pebble|stage se|stage air|katana|\bgs3\b|leviathan|nommo|arena [37]|g560|\bg2000\b|\bmr4\b|r1280|r1700|g1500|g5000|\bm60\b|\bqr65\b|z906|z623|z407|z313|z207|z150|quantum duo/i.test(
+      haystack
+    )
+  ) {
+    return 'speakers';
+  }
+  return 'headsets';
+}
+
 export const CatalogPage: React.FC<CatalogPageProps> = ({
   selectedCategory,
   onSelectCategory,
@@ -33,14 +59,62 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
   const [selectedBrand, setSelectedBrand] = useState<string>('ALL');
   const [sortBy, setSortBy] = useState<'default' | 'price-asc' | 'price-desc'>('default');
   const [addedMap, setAddedMap] = useState<Record<string, boolean>>({});
+  const [miceSubFilter, setMiceSubFilter] = useState<'all' | 'mice' | 'mousepads'>('all');
+  const [audioSubFilter, setAudioSubFilter] = useState<'all' | 'headsets' | 'speakers' | 'mics'>('all');
+
+  useEffect(() => {
+    if (selectedCategory !== CategoryId.MiceAndPads) {
+      setMiceSubFilter('all');
+    }
+    if (selectedCategory !== CategoryId.AudioAndMics) {
+      setAudioSubFilter('all');
+    }
+  }, [selectedCategory]);
+
+  const { miceCount, mousepadsCount, headsetsCount, speakersCount, micsCount } = useMemo(() => {
+    const miceAndPads = PRODUCTS.filter((p) => p.category === CategoryId.MiceAndPads);
+    const pads = miceAndPads.filter(isMousepadProduct).length;
+
+    const audioAndMics = PRODUCTS.filter((p) => p.category === CategoryId.AudioAndMics);
+    let headsets = 0;
+    let speakers = 0;
+    let mics = 0;
+    for (const item of audioAndMics) {
+      const subType = getAudioSubType(item);
+      if (subType === 'mics') mics += 1;
+      else if (subType === 'speakers') speakers += 1;
+      else headsets += 1;
+    }
+
+    return {
+      miceCount: miceAndPads.length - pads,
+      mousepadsCount: pads,
+      headsetsCount: headsets,
+      speakersCount: speakers,
+      micsCount: mics,
+    };
+  }, []);
+
+  const matchCategoryScope = (p: Product) => {
+    if (selectedCategory === CategoryId.All) return true;
+    if (selectedCategory === CategoryId.MiceAndPads) {
+      if (p.category !== CategoryId.MiceAndPads) return false;
+      if (miceSubFilter === 'mice') return !isMousepadProduct(p);
+      if (miceSubFilter === 'mousepads') return isMousepadProduct(p);
+      return true;
+    }
+    if (selectedCategory === CategoryId.AudioAndMics) {
+      if (p.category !== CategoryId.AudioAndMics) return false;
+      if (audioSubFilter === 'all') return true;
+      return getAudioSubType(p) === audioSubFilter;
+    }
+    return p.category === selectedCategory;
+  };
 
   const availableBrands = useMemo(() => {
-    const scoped =
-      selectedCategory === CategoryId.All
-        ? PRODUCTS
-        : PRODUCTS.filter((p) => p.category === selectedCategory);
+    const scoped = PRODUCTS.filter(matchCategoryScope);
     return Array.from(new Set(scoped.map((p) => p.brand)));
-  }, [selectedCategory]);
+  }, [selectedCategory, miceSubFilter, audioSubFilter]);
 
   const handleQuickAdd = (product: Product) => {
     onAddToCart(product, 1);
@@ -53,7 +127,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     let list = PRODUCTS.filter((p) => {
-      const matchCategory = selectedCategory === CategoryId.All || p.category === selectedCategory;
+      const matchCategory = matchCategoryScope(p);
       const matchBrand = selectedBrand === 'ALL' || p.brand === selectedBrand;
       const matchQuery =
         !q ||
@@ -70,9 +144,21 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
       list = [...list].sort((a, b) => b.price - a.price);
     }
     return list;
-  }, [selectedCategory, selectedBrand, searchQuery, sortBy]);
+  }, [selectedCategory, miceSubFilter, audioSubFilter, selectedBrand, searchQuery, sortBy]);
 
   const activeCategoryMeta = CATEGORIES.find((c) => c.id === selectedCategory) ?? CATEGORIES[0];
+  const activeHeadingLabel =
+    selectedCategory === CategoryId.MiceAndPads && miceSubFilter === 'mice'
+      ? 'เมาส์'
+      : selectedCategory === CategoryId.MiceAndPads && miceSubFilter === 'mousepads'
+        ? 'แผ่นรองเมาส์'
+        : selectedCategory === CategoryId.AudioAndMics && audioSubFilter === 'headsets'
+          ? 'หูฟัง'
+          : selectedCategory === CategoryId.AudioAndMics && audioSubFilter === 'speakers'
+            ? 'ลำโพง'
+            : selectedCategory === CategoryId.AudioAndMics && audioSubFilter === 'mics'
+              ? 'ไมโครโฟน'
+              : activeCategoryMeta.labelTh;
 
   const scrollToCatalog = () => {
     const el = document.getElementById('catalog-browser');
@@ -170,7 +256,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                 PRODUCT CATALOG · หมวดหมู่สินค้าทั้ง 4 กลุ่ม
               </p>
               <h2 className="mt-1.5 font-display text-2xl font-bold text-white sm:text-3xl">
-                {activeCategoryMeta.labelTh}{' '}
+                {activeHeadingLabel}{' '}
                 <span className="font-mono-num text-lg font-normal text-[#00E5FF]">
                   ({filteredProducts.length} รายการ)
                 </span>
@@ -225,15 +311,135 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
             </div>
           </div>
 
-          {/* 4 Sub-category Filter Tabs */}
+          {/* Sub-category Filter Tabs (Mice & Mousepads -> 2 buttons; Audio & Mics -> 3 buttons) */}
           <div
             role="tablist"
             aria-label="หมวดหมู่อุปกรณ์คอมพิวเตอร์"
             className="mt-6 flex flex-wrap gap-2 rounded-xl border border-[#D6B45A]/40 bg-[#152A42] p-2"
           >
-            {CATEGORIES.map((cat) => {
+            {CATEGORIES.flatMap((cat) => {
+              if (cat.id === CategoryId.MiceAndPads) {
+                const isMiceSelected =
+                  selectedCategory === CategoryId.MiceAndPads && miceSubFilter === 'mice';
+                const isPadsSelected =
+                  selectedCategory === CategoryId.MiceAndPads && miceSubFilter === 'mousepads';
+                return [
+                  <button
+                    key="mice-only"
+                    role="tab"
+                    aria-selected={isMiceSelected}
+                    type="button"
+                    onClick={() => {
+                      setSelectedBrand('ALL');
+                      setAudioSubFilter('all');
+                      setMiceSubFilter('mice');
+                      onSelectCategory(CategoryId.MiceAndPads);
+                    }}
+                    className={`min-h-[40px] rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap transition-all duration-150 sm:text-sm ${
+                      isMiceSelected
+                        ? 'border border-[#D6B45A] bg-[#0B192C] text-[#D6B45A] shadow-[0_0_12px_rgba(214,180,90,0.2)]'
+                        : 'border border-transparent text-[#CBD5E1] hover:bg-[#0B192C]/50 hover:text-white'
+                    }`}
+                  >
+                    เมาส์{' '}
+                    <span className="font-mono-num text-xs opacity-80">({miceCount})</span>
+                  </button>,
+                  <button
+                    key="mousepads-only"
+                    role="tab"
+                    aria-selected={isPadsSelected}
+                    type="button"
+                    onClick={() => {
+                      setSelectedBrand('ALL');
+                      setAudioSubFilter('all');
+                      setMiceSubFilter('mousepads');
+                      onSelectCategory(CategoryId.MiceAndPads);
+                    }}
+                    className={`min-h-[40px] rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap transition-all duration-150 sm:text-sm ${
+                      isPadsSelected
+                        ? 'border border-[#D6B45A] bg-[#0B192C] text-[#D6B45A] shadow-[0_0_12px_rgba(214,180,90,0.2)]'
+                        : 'border border-transparent text-[#CBD5E1] hover:bg-[#0B192C]/50 hover:text-white'
+                    }`}
+                  >
+                    แผ่นรองเมาส์{' '}
+                    <span className="font-mono-num text-xs opacity-80">({mousepadsCount})</span>
+                  </button>,
+                ];
+              }
+
+              if (cat.id === CategoryId.AudioAndMics) {
+                const isHeadsetsSelected =
+                  selectedCategory === CategoryId.AudioAndMics && audioSubFilter === 'headsets';
+                const isSpeakersSelected =
+                  selectedCategory === CategoryId.AudioAndMics && audioSubFilter === 'speakers';
+                const isMicsSelected =
+                  selectedCategory === CategoryId.AudioAndMics && audioSubFilter === 'mics';
+                return [
+                  <button
+                    key="audio-headsets"
+                    role="tab"
+                    aria-selected={isHeadsetsSelected}
+                    type="button"
+                    onClick={() => {
+                      setSelectedBrand('ALL');
+                      setMiceSubFilter('all');
+                      setAudioSubFilter('headsets');
+                      onSelectCategory(CategoryId.AudioAndMics);
+                    }}
+                    className={`min-h-[40px] rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap transition-all duration-150 sm:text-sm ${
+                      isHeadsetsSelected
+                        ? 'border border-[#D6B45A] bg-[#0B192C] text-[#D6B45A] shadow-[0_0_12px_rgba(214,180,90,0.2)]'
+                        : 'border border-transparent text-[#CBD5E1] hover:bg-[#0B192C]/50 hover:text-white'
+                    }`}
+                  >
+                    หูฟัง{' '}
+                    <span className="font-mono-num text-xs opacity-80">({headsetsCount})</span>
+                  </button>,
+                  <button
+                    key="audio-speakers"
+                    role="tab"
+                    aria-selected={isSpeakersSelected}
+                    type="button"
+                    onClick={() => {
+                      setSelectedBrand('ALL');
+                      setMiceSubFilter('all');
+                      setAudioSubFilter('speakers');
+                      onSelectCategory(CategoryId.AudioAndMics);
+                    }}
+                    className={`min-h-[40px] rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap transition-all duration-150 sm:text-sm ${
+                      isSpeakersSelected
+                        ? 'border border-[#D6B45A] bg-[#0B192C] text-[#D6B45A] shadow-[0_0_12px_rgba(214,180,90,0.2)]'
+                        : 'border border-transparent text-[#CBD5E1] hover:bg-[#0B192C]/50 hover:text-white'
+                    }`}
+                  >
+                    ลำโพง{' '}
+                    <span className="font-mono-num text-xs opacity-80">({speakersCount})</span>
+                  </button>,
+                  <button
+                    key="audio-mics"
+                    role="tab"
+                    aria-selected={isMicsSelected}
+                    type="button"
+                    onClick={() => {
+                      setSelectedBrand('ALL');
+                      setMiceSubFilter('all');
+                      setAudioSubFilter('mics');
+                      onSelectCategory(CategoryId.AudioAndMics);
+                    }}
+                    className={`min-h-[40px] rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap transition-all duration-150 sm:text-sm ${
+                      isMicsSelected
+                        ? 'border border-[#D6B45A] bg-[#0B192C] text-[#D6B45A] shadow-[0_0_12px_rgba(214,180,90,0.2)]'
+                        : 'border border-transparent text-[#CBD5E1] hover:bg-[#0B192C]/50 hover:text-white'
+                    }`}
+                  >
+                    ไมโครโฟน{' '}
+                    <span className="font-mono-num text-xs opacity-80">({micsCount})</span>
+                  </button>,
+                ];
+              }
+
               const isSelected = selectedCategory === cat.id;
-              return (
+              return [
                 <button
                   key={cat.id}
                   role="tab"
@@ -241,6 +447,8 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                   type="button"
                   onClick={() => {
                     setSelectedBrand('ALL');
+                    setMiceSubFilter('all');
+                    setAudioSubFilter('all');
                     onSelectCategory(cat.id);
                   }}
                   className={`min-h-[40px] rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap transition-all duration-150 sm:text-sm ${
@@ -251,8 +459,8 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                 >
                   {cat.labelTh}{' '}
                   <span className="font-mono-num text-xs opacity-80">({cat.count})</span>
-                </button>
-              );
+                </button>,
+              ];
             })}
           </div>
 
@@ -268,6 +476,8 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                 onClick={() => {
                   setSearchQuery('');
                   setSelectedBrand('ALL');
+                  setMiceSubFilter('all');
+                  setAudioSubFilter('all');
                   onSelectCategory(CategoryId.All);
                 }}
                 className="mt-5 rounded-lg border border-[#D6B45A] bg-[#0B192C] px-5 py-2 text-sm font-semibold text-[#D6B45A] hover:border-[#00E5FF] hover:text-white"

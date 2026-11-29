@@ -120,7 +120,7 @@ const DESK_SETUPS = [
     title: 'Pro Esports Minimal Desk',
     owner: 'ผลงานจัดเซตให้ทีมแข่งเกมประจำวิทยาลัย',
     gearSummary: 'Logitech G PRO X SUPERLIGHT 2 + Keychron K2 Max + Artisan FX Zero',
-    image: STORE_ASSETS.micePads,
+    image: STORE_ASSETS.setupEsports,
   },
   {
     title: 'Night Coder & Designer Studio',
