@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { CartDrawer } from './components/CartDrawer';
+import { CartToastItem, CartToastStack } from './components/CartToast';
 import { Footer } from './components/Footer';
 import { IntroSplash } from './components/IntroSplash';
 import { Navbar } from './components/Navbar';
@@ -48,6 +49,24 @@ export default function App() {
   const [modalProduct, setModalProduct] = useState<Product | null>(null);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [showIntro, setShowIntro] = useState(true);
+  const [toasts, setToasts] = useState<CartToastItem[]>([]);
+  const toastTimersRef = useRef<Record<string, number>>({});
+
+  const dismissToast = useCallback((id: string) => {
+    const timer = toastTimersRef.current[id];
+    if (timer !== undefined) {
+      window.clearTimeout(timer);
+      delete toastTimersRef.current[id];
+    }
+    setToasts((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  useEffect(() => {
+    const timers = toastTimersRef.current;
+    return () => {
+      Object.values(timers).forEach((timerId) => window.clearTimeout(timerId));
+    };
+  }, []);
 
   useEffect(() => {
     if (!showIntro) return;
@@ -78,6 +97,27 @@ export default function App() {
       }
       return [...prev, { product, quantity }];
     });
+
+    const toastId = `${product.id}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    setToasts((prev) => {
+      const next = [...prev, { id: toastId, product, quantity }];
+      if (next.length > 3) {
+        const dropped = next.slice(0, next.length - 3);
+        dropped.forEach((item) => {
+          const t = toastTimersRef.current[item.id];
+          if (t !== undefined) {
+            window.clearTimeout(t);
+            delete toastTimersRef.current[item.id];
+          }
+        });
+        return next.slice(-3);
+      }
+      return next;
+    });
+
+    toastTimersRef.current[toastId] = window.setTimeout(() => {
+      dismissToast(toastId);
+    }, 3500);
   };
 
   const handleAddItemsToCart = (items: CartItem[]) => {
@@ -223,6 +263,12 @@ export default function App() {
       <AnimatePresence>
         {showIntro && <IntroSplash onEnter={() => setShowIntro(false)} />}
       </AnimatePresence>
+
+      <CartToastStack
+        toasts={toasts}
+        onDismiss={dismissToast}
+        onOpenCart={() => setCartOpen(true)}
+      />
     </div>
   );
 }

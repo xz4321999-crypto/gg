@@ -221,20 +221,24 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
 
           {/* 4-Column Store Highlights Strip */}
           <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <div className="rounded-lg border border-[#D6B45A]/45 bg-[#152A42] px-4 py-3.5">
-              <p className="font-mono-num text-lg font-bold text-[#D6B45A]">{PRODUCTS.length} รุ่นแท้</p>
+            <div className="relative overflow-hidden rounded-xl border border-[#D6B45A]/55 bg-gradient-to-br from-[#152A42] to-[#0E1E33] px-4 py-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D6B45A] hover:shadow-[0_0_20px_rgba(214,180,90,0.22)]">
+              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#D6B45A] via-[#FFE082] to-transparent" />
+              <p className="font-mono-num text-lg font-extrabold text-[#D6B45A]">{PRODUCTS.length} รุ่นแท้</p>
               <p className="mt-0.5 text-xs text-[#CBD5E1]">อุปกรณ์ต่อพ่วงและจัดโต๊ะคอม 4 หมวด</p>
             </div>
-            <div className="rounded-lg border border-[#D6B45A]/45 bg-[#152A42] px-4 py-3.5">
-              <p className="font-mono-num text-lg font-bold text-[#00E5FF]">15% Bundle</p>
+            <div className="relative overflow-hidden rounded-xl border border-[#00E5FF]/45 bg-gradient-to-br from-[#152A42] to-[#0E1E33] px-4 py-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00E5FF] hover:shadow-[0_0_20px_rgba(0,229,255,0.22)]">
+              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#00E5FF] via-[#2196F3] to-transparent" />
+              <p className="font-mono-num text-lg font-extrabold text-[#00E5FF]">15% Bundle</p>
               <p className="mt-0.5 text-xs text-[#CBD5E1]">จับคู่ Superlight 2 + Keychron K2 Max</p>
             </div>
-            <div className="rounded-lg border border-[#D6B45A]/45 bg-[#152A42] px-4 py-3.5">
-              <p className="font-mono-num text-lg font-bold text-white">ส่งฟรี 2,500.-</p>
+            <div className="relative overflow-hidden rounded-xl border border-[#FF5722]/45 bg-gradient-to-br from-[#152A42] to-[#0E1E33] px-4 py-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#FF5722] hover:shadow-[0_0_20px_rgba(255,87,34,0.22)]">
+              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#FF5722] via-[#FFD54F] to-transparent" />
+              <p className="font-mono-num text-lg font-extrabold text-white">ส่งฟรี 2,500.-</p>
               <p className="mt-0.5 text-xs text-[#CBD5E1]">ค่าส่งปกติ 50.- ตัดรอบทุกวัน 15:00 น.</p>
             </div>
-            <div className="rounded-lg border border-[#D6B45A]/45 bg-[#152A42] px-4 py-3.5">
-              <p className="font-mono-num text-lg font-bold text-[#D946EF]">รับหน้าร้านฟรี</p>
+            <div className="relative overflow-hidden rounded-xl border border-[#D946EF]/45 bg-gradient-to-br from-[#152A42] to-[#0E1E33] px-4 py-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D946EF] hover:shadow-[0_0_20px_rgba(217,70,239,0.22)]">
+              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#D946EF] via-[#00E5FF] to-transparent" />
+              <p className="font-mono-num text-lg font-extrabold text-[#D946EF]">รับหน้าร้านฟรี</p>
               <p className="mt-0.5 text-xs text-[#CBD5E1]">วิทยาลัยอาชีวศึกษาเอเซีย ภายในโรงเรียน</p>
             </div>
           </div>

@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  Flame,
   Grid,
   Headphones,
   Keyboard,
@@ -229,86 +230,125 @@ export const HeroBestsellersCarousel: React.FC<HeroBestsellersCarouselProps> = (
 
   return (
     <div
-      className="flex h-full flex-col justify-between overflow-hidden rounded-xl border border-[#D6B45A] bg-[#152A42]"
+      className="relative h-full"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       aria-roledescription="carousel"
       aria-label="แคโรเซลสินค้าขายดี 9 หมวดหมู่ หมวดละ 5 รุ่น"
     >
-      {/* Top Header & Playback Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D6B45A]/35 bg-[#0B192C]/90 px-4 py-3">
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-semibold tracking-wide text-[#D6B45A]">
-            BESTSELLERS CAROUSEL · สินค้าขายดี 9 หมวด (หมวดละ 5 รุ่น)
-          </span>
-          <span className="font-mono-num font-bold text-[#00E5FF]">
-            {activeGroup.labelTh} {itemIndex + 1}/{activeItems.length}
-          </span>
-        </div>
+      {/* Blazing ambient red-orange flame halo behind the frame */}
+      <div
+        aria-hidden="true"
+        className="flame-border-aura pointer-events-none absolute -inset-1 rounded-2xl bg-gradient-to-r from-[#DC2626] via-[#FF5722] to-[#FF9800]"
+      />
 
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setIsAutoPlaying((prev) => !prev)}
-            aria-label={isAutoPlaying ? 'หยุดเลื่อนอัตโนมัติ' : 'เปิดเลื่อนอัตโนมัติ'}
-            className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-[#D6B45A]/60 bg-[#152A42] px-2.5 text-[11px] font-medium text-white transition-colors hover:border-[#00E5FF]"
-          >
-            {isAutoPlaying ? (
-              <>
-                <Pause className="h-3 w-3 text-[#D6B45A]" />
-                <span>Auto</span>
-              </>
-            ) : (
-              <>
-                <Play className="h-3 w-3 text-[#00E5FF]" />
-                <span>Paused</span>
-              </>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={handlePrev}
-            aria-label="สินค้าขายดีก่อนหน้า"
-            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-[#D6B45A]/60 bg-[#152A42] text-white transition-colors hover:border-[#00E5FF] hover:text-[#00E5FF]"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={handleNext}
-            aria-label="สินค้าขายดีถัดไป"
-            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-[#D6B45A]/60 bg-[#152A42] text-white transition-colors hover:border-[#00E5FF] hover:text-[#00E5FF]"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
+      {/* Running red/flame animated border container */}
+      <div className="relative h-full overflow-hidden rounded-xl p-[3px] shadow-[0_0_28px_rgba(239,68,68,0.45)]">
+        <div aria-hidden="true" className="flame-border-runner pointer-events-none" />
 
-      {/* 9 Category Group Tabs */}
-      <div className="flex flex-wrap gap-1.5 border-b border-white/10 bg-[#0E1E33] px-3 py-2.5">
-        {groups.map((group, idx) => {
-          const Icon = group.icon;
-          const isActive = idx === groupIndex;
-          return (
-            <button
-              key={group.id}
-              type="button"
-              onClick={() => handleSelectGroup(idx)}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-all ${
-                isActive
-                  ? 'border-[#D6B45A] bg-[#152A42] text-[#D6B45A] shadow-[0_0_12px_rgba(214,180,90,0.2)]'
-                  : 'border-white/10 bg-[#0B192C]/70 text-[#CBD5E1] hover:border-[#00E5FF]/50 hover:text-white'
-              }`}
-            >
-              <Icon className="h-3 w-3 shrink-0 text-[#00E5FF]" />
-              <span>{group.labelTh}</span>
-              <span className="font-mono-num text-[10px] opacity-75">
-                ({group.items.length})
-              </span>
-            </button>
-          );
-        })}
-      </div>
+        <div className="relative z-10 flex h-full flex-col justify-between overflow-hidden rounded-[10px] bg-[#152A42]">
+          {/* Top Header & Playback Controls */}
+          <div className="flex flex-col gap-3 border-b border-[#EF4444]/45 bg-gradient-to-r from-[#2A0B12] via-[#121E36] to-[#0B192C] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div className="flex items-center gap-1.5">
+                <motion.span
+                  animate={{ scale: [1, 1.2, 1], rotate: [-4, 4, -4] }}
+                  transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+                  className="inline-flex text-[#FF5722]"
+                >
+                  <Flame className="h-4 w-4 fill-[#FF5722] text-[#FFD54F]" />
+                </motion.span>
+                <p className="font-display text-xs font-extrabold tracking-[0.18em] text-[#FF6B35] uppercase">
+                  HOT BESTSELLERS CAROUSEL
+                </p>
+              </div>
+              <h2 className="mt-1 font-display text-xl font-extrabold leading-tight text-white sm:text-2xl">
+                สินค้าขายดี{' '}
+                <span className="bg-gradient-to-r from-[#FF5722] via-[#FF9800] to-[#FFD54F] bg-clip-text text-transparent">
+                  9 หมวด (หมวดละ 5 รุ่น)
+                </span>
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
+              <div className="inline-flex items-center gap-2 rounded-lg border-2 border-[#FF4500] bg-gradient-to-r from-[#7F1D1D] via-[#B91C1C]/85 to-[#152A42] px-4 py-1.5 shadow-[0_0_20px_rgba(255,69,0,0.45)]">
+                <Flame className="h-4 w-4 shrink-0 fill-[#FF9800] text-[#FFD54F]" />
+                <span className="font-display text-lg font-extrabold text-white sm:text-xl">
+                  {activeGroup.labelTh}
+                </span>
+                <span className="font-mono-num text-lg font-extrabold text-[#FFD54F] sm:text-xl">
+                  {itemIndex + 1}/{activeItems.length}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setIsAutoPlaying((prev) => !prev)}
+                  aria-label={isAutoPlaying ? 'หยุดเลื่อนอัตโนมัติ' : 'เปิดเลื่อนอัตโนมัติ'}
+                  className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-md border border-[#EF4444]/60 bg-[#0B192C]/90 px-2.5 text-xs font-semibold text-white transition-colors hover:border-[#FFD54F]"
+                >
+                  {isAutoPlaying ? (
+                    <>
+                      <Pause className="h-3.5 w-3.5 text-[#FF6B35]" />
+                      <span>Auto</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="h-3.5 w-3.5 text-[#00E5FF]" />
+                      <span>Paused</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  aria-label="สินค้าขายดีก่อนหน้า"
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-[#EF4444]/60 bg-[#0B192C]/90 text-white transition-colors hover:border-[#FFD54F] hover:text-[#FFD54F]"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  aria-label="สินค้าขายดีถัดไป"
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-[#EF4444]/60 bg-[#0B192C]/90 text-white transition-colors hover:border-[#FFD54F] hover:text-[#FFD54F]"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* 9 Category Group Tabs */}
+          <div className="flex flex-wrap gap-1.5 border-b border-white/10 bg-[#0E1E33] px-3 py-2.5">
+            {groups.map((group, idx) => {
+              const Icon = group.icon;
+              const isActive = idx === groupIndex;
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  onClick={() => handleSelectGroup(idx)}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-bold transition-all ${
+                    isActive
+                      ? 'border-[#FF5722] bg-gradient-to-r from-[#991B1B] to-[#C2410C] text-white shadow-[0_0_14px_rgba(255,87,34,0.45)]'
+                      : 'border-white/10 bg-[#0B192C]/75 text-[#CBD5E1] hover:border-[#FF5722]/60 hover:text-white'
+                  }`}
+                >
+                  <Icon
+                    className={`h-3.5 w-3.5 shrink-0 ${
+                      isActive ? 'text-[#FFD54F]' : 'text-[#00E5FF]'
+                    }`}
+                  />
+                  <span>{group.labelTh}</span>
+                  <span className="font-mono-num text-[10px] opacity-85">
+                    ({group.items.length})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
       {/* Main Spotlight Slide Viewport */}
       <div className="relative h-64 flex-1 overflow-hidden bg-[#0B192C] sm:h-72 lg:min-h-[290px]">
@@ -353,9 +393,12 @@ export const HeroBestsellersCarousel: React.FC<HeroBestsellersCarouselProps> = (
 
             {/* Slide Info & Actions Overlay */}
             <div className="absolute right-0 bottom-0 left-0 z-10 p-4 sm:p-5">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                <span className="text-[#D6B45A]">
-                  ขายดีอันดับ #{itemIndex + 1} · {activeGroup.labelTh}
+              <div className="flex flex-wrap items-center gap-2 text-sm font-extrabold sm:text-base">
+                <span className="inline-flex items-center gap-1.5 text-[#FF8A00]">
+                  <Flame className="h-4 w-4 fill-[#FF5722] text-[#FFD54F]" />
+                  <span>
+                    ขายดีอันดับ #{itemIndex + 1} · {activeGroup.labelTh}
+                  </span>
                 </span>
                 <span aria-hidden="true" className="text-white/40">
                   ·
@@ -365,12 +408,12 @@ export const HeroBestsellersCarousel: React.FC<HeroBestsellersCarouselProps> = (
 
               <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <h2 className="truncate font-display text-base font-bold text-white sm:text-xl">
+                  <h3 className="truncate font-display text-lg font-extrabold text-white sm:text-2xl">
                     {activeProduct.name}
-                  </h2>
-                  <p className="mt-0.5 truncate text-xs text-[#CBD5E1]">
+                  </h3>
+                  <p className="mt-0.5 truncate text-xs text-[#CBD5E1] sm:text-sm">
                     {activeProduct.specs[0]} ·{' '}
-                    <span className="font-mono-num font-bold text-[#D6B45A]">
+                    <span className="font-mono-num text-sm font-extrabold text-[#FFD54F] sm:text-base">
                       ฿{formatThb(activeProduct.price)}
                     </span>
                   </p>
@@ -380,7 +423,7 @@ export const HeroBestsellersCarousel: React.FC<HeroBestsellersCarouselProps> = (
                   <button
                     type="button"
                     onClick={() => onSelectProduct(activeProduct)}
-                    className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-white/25 bg-[#0B192C]/85 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:border-[#D6B45A]"
+                    className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-white/25 bg-[#0B192C]/85 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:border-[#FF8A00]"
                   >
                     <Eye className="h-3.5 w-3.5 text-[#00E5FF]" />
                     <span>ดูสเปก</span>
@@ -388,7 +431,7 @@ export const HeroBestsellersCarousel: React.FC<HeroBestsellersCarouselProps> = (
                   <button
                     type="button"
                     onClick={() => handleQuickAdd(activeProduct)}
-                    className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#D6B45A] bg-gradient-to-r from-[#2196F3] to-[#D946EF] px-3.5 py-1.5 text-xs font-semibold text-white transition-all hover:brightness-110"
+                    className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#FFD54F]/70 bg-gradient-to-r from-[#DC2626] via-[#EF4444] to-[#F97316] px-3.5 py-1.5 text-xs font-bold text-white shadow-[0_0_16px_rgba(239,68,68,0.4)] transition-all hover:brightness-110"
                   >
                     {addedId === activeProduct.id ? (
                       <>
@@ -410,7 +453,7 @@ export const HeroBestsellersCarousel: React.FC<HeroBestsellersCarouselProps> = (
       </div>
 
       {/* 5 Bestseller Thumbnails for Active Category */}
-      <div className="grid grid-cols-5 gap-2 border-t border-[#D6B45A]/40 bg-[#0B192C] p-2.5">
+      <div className="grid grid-cols-5 gap-2 border-t border-[#EF4444]/40 bg-[#0B192C] p-2.5">
         {activeItems.map((product, idx) => {
           const isActive = idx === itemIndex;
           return (
@@ -425,8 +468,8 @@ export const HeroBestsellersCarousel: React.FC<HeroBestsellersCarouselProps> = (
               aria-current={isActive ? 'true' : undefined}
               className={`group relative cursor-pointer overflow-hidden rounded-lg border p-1.5 text-left transition-all ${
                 isActive
-                  ? 'border-[#D6B45A] bg-[#152A42] ring-1 ring-[#00E5FF]'
-                  : 'border-white/15 bg-[#152A42]/60 opacity-75 hover:border-[#D6B45A]/60 hover:opacity-100'
+                  ? 'border-[#FF5722] bg-[#1D263E] ring-1 ring-[#FFD54F] shadow-[0_0_12px_rgba(255,87,34,0.3)]'
+                  : 'border-white/15 bg-[#152A42]/60 opacity-75 hover:border-[#FF5722]/60 hover:opacity-100'
               }`}
             >
               <div className="aspect-[4/3] w-full overflow-hidden rounded bg-[#0B192C]">
@@ -439,20 +482,22 @@ export const HeroBestsellersCarousel: React.FC<HeroBestsellersCarouselProps> = (
                 />
               </div>
               <p className="mt-1.5 truncate text-[10px] font-semibold text-white">
-                <span className="font-mono-num text-[#D6B45A]">#{idx + 1}</span> {product.name}
+                <span className="font-mono-num text-[#FF8A00]">#{idx + 1}</span> {product.name}
               </p>
-              <p className="font-mono-num truncate text-[10px] font-bold text-[#00E5FF]">
+              <p className="font-mono-num truncate text-[10px] font-bold text-[#FFD54F]">
                 ฿{formatThb(product.price)}
               </p>
               {isActive && (
                 <span
                   aria-hidden="true"
-                  className="absolute right-0 bottom-0 left-0 h-0.5 bg-gradient-to-r from-[#D6B45A] via-[#00E5FF] to-[#D946EF]"
+                  className="absolute right-0 bottom-0 left-0 h-0.5 bg-gradient-to-r from-[#DC2626] via-[#FF5722] to-[#FFD54F]"
                 />
               )}
             </button>
           );
         })}
+      </div>
+        </div>
       </div>
     </div>
   );

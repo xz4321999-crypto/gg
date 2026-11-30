@@ -5,11 +5,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  Flame,
   Package,
   Pause,
   Play,
   ShoppingCart,
-  Star,
 } from 'lucide-react';
 import { BESTSELLERS, PRODUCTS } from '../data/catalog';
 import { Product } from '../types';
@@ -74,34 +74,58 @@ export const BestsellersSection: React.FC<BestsellersSectionProps> = ({
 
   return (
     <section
-      className="border-b border-[#D6B45A]/30 bg-[#0B192C] py-12"
+      className="relative overflow-hidden border-b border-[#EF4444]/35 bg-[#0B192C] py-12"
       aria-label="สินค้าขายดี 5 อันดับยอดนิยม"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* Subtle ambient red-orange backlight behind bestseller section */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <div className="absolute top-12 left-1/4 h-72 w-72 rounded-full bg-[#EF4444]/10 blur-[120px]" />
+        <div className="absolute right-1/4 bottom-8 h-72 w-72 rounded-full bg-[#FF8A00]/10 blur-[120px]" />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header & Carousel Controls */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-semibold tracking-wider text-[#D6B45A]">
-              FEATURED BESTSELLERS · สินค้าขายดีประจำร้าน
-            </p>
-            <h2 className="mt-1.5 font-display text-2xl font-bold text-white sm:text-3xl">
-              สินค้าขายดี 5 อันดับยอดนิยม
+            <div className="flex items-center gap-1.5">
+              <motion.span
+                animate={{ scale: [1, 1.2, 1], rotate: [-4, 4, -4] }}
+                transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+                className="inline-flex text-[#FF5722]"
+              >
+                <Flame className="h-4 w-4 fill-[#FF5722] text-[#FFD54F]" />
+              </motion.span>
+              <p className="font-display text-xs font-extrabold tracking-[0.16em] text-[#FF6B35] uppercase">
+                FEATURED BESTSELLERS · สินค้าขายดีประจำร้าน
+              </p>
+            </div>
+            <h2 className="mt-1.5 font-display text-2xl font-extrabold text-white sm:text-3xl">
+              สินค้าขายดี{' '}
+              <span className="bg-gradient-to-r from-[#FF5722] via-[#FF9800] to-[#FFD54F] bg-clip-text text-transparent">
+                5 อันดับยอดนิยม
+              </span>
             </h2>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="font-mono-num mr-1 text-xs font-semibold text-[#00E5FF]">
-              อันดับ {activeIndex + 1} / {entries.length}
-            </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="mr-1 inline-flex items-center gap-2 rounded-lg border-2 border-[#FF4500] bg-gradient-to-r from-[#7F1D1D] via-[#B91C1C]/85 to-[#152A42] px-3.5 py-1 shadow-[0_0_18px_rgba(255,69,0,0.4)]">
+              <Flame className="h-4 w-4 fill-[#FF9800] text-[#FFD54F]" />
+              <span className="font-mono-num text-sm font-extrabold text-white">
+                อันดับ {activeIndex + 1} / <span className="text-[#FFD54F]">{entries.length}</span>
+              </span>
+            </div>
             <button
               type="button"
               onClick={() => setIsAutoPlaying((prev) => !prev)}
               aria-label={isAutoPlaying ? 'หยุดเลื่อนอัตโนมัติ' : 'เปิดเลื่อนอัตโนมัติ'}
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#D6B45A]/60 bg-[#152A42] px-3 text-xs font-medium text-[#CBD5E1] transition-colors hover:border-[#00E5FF] hover:text-white"
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#EF4444]/60 bg-[#152A42] px-3 text-xs font-medium text-white transition-colors hover:border-[#FFD54F]"
             >
               {isAutoPlaying ? (
                 <>
-                  <Pause className="h-3.5 w-3.5 text-[#D6B45A]" />
+                  <Pause className="h-3.5 w-3.5 text-[#FF6B35]" />
                   <span>Auto</span>
                 </>
               ) : (
@@ -115,7 +139,7 @@ export const BestsellersSection: React.FC<BestsellersSectionProps> = ({
               type="button"
               onClick={handlePrev}
               aria-label="ดูสินค้าขายดีอันดับก่อนหน้า"
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#D6B45A]/60 bg-[#152A42] text-white transition-colors hover:border-[#00E5FF] hover:text-[#00E5FF]"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#EF4444]/60 bg-[#152A42] text-white transition-colors hover:border-[#FFD54F] hover:text-[#FFD54F]"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -123,7 +147,7 @@ export const BestsellersSection: React.FC<BestsellersSectionProps> = ({
               type="button"
               onClick={handleNext}
               aria-label="ดูสินค้าขายดีอันดับถัดไป"
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#D6B45A]/60 bg-[#152A42] text-white transition-colors hover:border-[#00E5FF] hover:text-[#00E5FF]"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#EF4444]/60 bg-[#152A42] text-white transition-colors hover:border-[#FFD54F] hover:text-[#FFD54F]"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -140,10 +164,10 @@ export const BestsellersSection: React.FC<BestsellersSectionProps> = ({
                 type="button"
                 onClick={() => handleSelectTab(idx)}
                 aria-current={isActive ? 'true' : undefined}
-                className={`flex cursor-pointer items-center gap-2.5 rounded-lg border p-2 text-left transition-all duration-150 ${
+                className={`relative flex cursor-pointer items-center gap-2.5 overflow-hidden rounded-lg border p-2 text-left transition-all duration-150 ${
                   isActive
-                    ? 'border-[#D6B45A] bg-[#152A42] shadow-[0_0_14px_rgba(214,180,90,0.22)]'
-                    : 'border-white/15 bg-[#152A42]/45 opacity-75 hover:border-[#D6B45A]/60 hover:opacity-100'
+                    ? 'border-[#FF5722] bg-gradient-to-r from-[#2A0E16] via-[#1D263E] to-[#152A42] ring-1 ring-[#FFD54F] shadow-[0_0_18px_rgba(255,87,34,0.35)]'
+                    : 'border-white/15 bg-[#152A42]/50 opacity-75 hover:border-[#FF5722]/60 hover:opacity-100'
                 }`}
               >
                 <div className="h-11 w-14 shrink-0 overflow-hidden rounded border border-white/10 bg-[#0B192C]">
@@ -156,36 +180,57 @@ export const BestsellersSection: React.FC<BestsellersSectionProps> = ({
                   />
                 </div>
                 <div className="min-w-0">
-                  <p className="font-mono-num text-[11px] font-bold text-[#D6B45A]">
+                  <p
+                    className={`font-mono-num text-[11px] font-extrabold ${
+                      isActive ? 'text-[#FFD54F]' : 'text-[#D6B45A]'
+                    }`}
+                  >
                     อันดับ #{itemBestseller.rank}
                   </p>
                   <p className="truncate text-xs font-semibold text-white">{itemProduct.name}</p>
                 </div>
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-0 bottom-0 left-0 h-0.5 bg-gradient-to-r from-[#DC2626] via-[#FF5722] to-[#FFD54F]"
+                  />
+                )}
               </button>
             );
           })}
         </div>
 
-        {/* Auto-Sliding 5-Product Showcase (3 Content Blocks per Item) */}
+        {/* Auto-Sliding 5-Product Showcase with Running Red-Flame Border */}
         <div
-          className="mt-5 overflow-hidden rounded-xl border border-[#D6B45A] bg-[#152A42]"
+          className="relative mt-6"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
         >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.article
-              key={product.id}
-              initial={{ opacity: 0, x: direction * 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: direction * -24 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full p-5 sm:p-7"
-            >
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                {/* Content Block 1: Prominent Product Visual with On-Image Rotate Buttons, Rank, Price & Actions */}
-                <div className="flex flex-col justify-between gap-4 lg:col-span-4 lg:border-r lg:border-white/10 lg:pr-6">
-                  <div>
-                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-[#D6B45A]/60 bg-[#0B192C]">
+          {/* Ambient fire aura glow behind the frame */}
+          <div
+            aria-hidden="true"
+            className="flame-border-aura pointer-events-none absolute -inset-1 rounded-2xl bg-gradient-to-r from-[#DC2626] via-[#FF5722] to-[#FF9800]"
+          />
+
+          {/* Rotating red/orange flame border chase */}
+          <div className="relative overflow-hidden rounded-xl p-[3px] shadow-[0_0_32px_rgba(239,68,68,0.45)]">
+            <div aria-hidden="true" className="flame-border-runner pointer-events-none" />
+
+            <div className="relative z-10 overflow-hidden rounded-[10px] bg-[#152A42]">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.article
+                  key={product.id}
+                  initial={{ opacity: 0, x: direction * 24 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: direction * -24 }}
+                  transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                  className="w-full p-5 sm:p-7"
+                >
+                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                    {/* Content Block 1: Prominent Product Visual with On-Image Rotate Buttons, Rank, Price & Actions */}
+                    <div className="flex flex-col justify-between gap-4 lg:col-span-4 lg:border-r lg:border-white/10 lg:pr-6">
+                      <div>
+                        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-[#FF5722]/70 bg-[#0B192C] shadow-[0_0_18px_rgba(255,87,34,0.2)]">
                       <ProductVisual
                         src={product.image}
                         alt={product.name}
@@ -214,9 +259,9 @@ export const BestsellersSection: React.FC<BestsellersSectionProps> = ({
                     </div>
 
                     <div className="mt-4">
-                      <div className="flex items-center gap-2 text-xs text-[#D6B45A]">
-                        <Star className="h-3.5 w-3.5 fill-[#D6B45A]" />
-                        <span className="font-mono-num font-bold">
+                      <div className="flex items-center gap-2 text-xs text-[#FF8A00]">
+                        <Flame className="h-3.5 w-3.5 fill-[#FF5722] text-[#FFD54F]" />
+                        <span className="font-mono-num font-extrabold">
                           อันดับ #{bestseller.rank}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -236,14 +281,14 @@ export const BestsellersSection: React.FC<BestsellersSectionProps> = ({
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3.5">
-                    <span className="font-mono-num text-2xl font-bold text-[#D6B45A]">
+                    <span className="font-mono-num text-2xl font-extrabold text-[#FFD54F]">
                       ฿{formatThb(product.price)}
                     </span>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => onSelectProduct(product)}
-                        className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-white/20 bg-[#0B192C] px-3 py-1.5 text-xs font-medium text-[#CBD5E1] hover:border-[#D6B45A] hover:text-white"
+                        className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-white/20 bg-[#0B192C] px-3 py-1.5 text-xs font-medium text-[#CBD5E1] hover:border-[#FF8A00] hover:text-white"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         <span>ดูสเปก</span>
@@ -251,7 +296,7 @@ export const BestsellersSection: React.FC<BestsellersSectionProps> = ({
                       <button
                         type="button"
                         onClick={() => onQuickAdd(product)}
-                        className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#D6B45A] bg-gradient-to-r from-[#2196F3] to-[#D946EF] px-4 py-1.5 text-xs font-semibold text-white hover:brightness-110"
+                        className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#FFD54F]/70 bg-gradient-to-r from-[#DC2626] via-[#EF4444] to-[#F97316] px-4 py-1.5 text-xs font-bold text-white shadow-[0_0_16px_rgba(239,68,68,0.4)] hover:brightness-110"
                       >
                         {isAdded ? (
                           <>
@@ -309,13 +354,15 @@ export const BestsellersSection: React.FC<BestsellersSectionProps> = ({
                       <span>{bestseller.block3BoxIncluded}</span>
                     </div>
                   </div>
-                  <div className="mt-4 border-t border-white/10 pt-3 text-xs font-medium text-[#D6B45A]">
+                  <div className="mt-4 border-t border-white/10 pt-3 text-xs font-medium text-[#FFD54F]">
                     {product.warranty} · พร้อมจัดส่งทั่วไทยหรือรับฟรีที่โรงเรียน
                   </div>
                 </div>
               </div>
             </motion.article>
           </AnimatePresence>
+            </div>
+          </div>
         </div>
       </div>
     </section>
