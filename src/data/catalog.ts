@@ -164,7 +164,7 @@ export const PROMOTIONS: PromotionCampaign[] = [
     titleEn: 'Free SteelSeries QcK Mousepad with Any Wireless Headset',
     validityText: '1 – 15 มกราคม 2027 (1 - 15 Jan 2027)',
     descriptionTh:
-      'เพียงสั่งซื้อหูฟังไร้สายรุ่นใดก็ได้ภายในร้านกว่า 20 รุ่น (เช่น HyperX Cloud III Wireless, Logitech G Pro X 2, Razer BlackShark V2 Pro, Arctis Nova Pro หรือ JBL Quantum 910) รับฟรีแผ่นรองเมาส์ SteelSeries QcK ทันที',
+      `เพียงสั่งซื้อหูฟังไร้สายรุ่นใดก็ได้ภายในร้านทั้งหมด ${AUDIO_AND_MICS_PRODUCTS.filter((p) => p.isWirelessHeadset).length} รุ่น (เช่น HyperX Cloud III Wireless, Logitech G Pro X 2, SteelSeries Arctis Nova Pro, ASUS ROG Delta II หรือ JBL Quantum 910) รับฟรีแผ่นรองเมาส์ SteelSeries QcK ทันที`,
     highlightMetric: 'รับฟรี SteelSeries QcK',
     ctaLabel: 'ดูหูฟังไร้สายที่ร่วมรายการ',
     actionType: 'filter-headsets',
@@ -205,7 +205,7 @@ export const FESTIVE_CALENDAR: FestiveDateEvent[] = [
     nameEn: "New Year's Eve",
     dateLabel: '31 ธันวาคม 2026',
     dealTitleTh: 'Countdown Streaming Audio Sale',
-    dealDetailTh: 'ไมโครโฟน HyperX QuadCast S และ JBL Quantum Stream Studio แถมสายจัดเก็บสาย USB-C ฟรี',
+    dealDetailTh: 'ไมโครโฟน HyperX QuadCast S และ SteelSeries Alias USB แถมสายจัดเก็บสาย USB-C ฟรี',
     featuredCategory: CategoryId.AudioAndMics,
   },
   {

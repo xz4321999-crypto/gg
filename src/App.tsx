@@ -4,8 +4,10 @@
  */
 
 import { useEffect, useState } from 'react';
+import { AnimatePresence } from 'motion/react';
 import { CartDrawer } from './components/CartDrawer';
 import { Footer } from './components/Footer';
+import { IntroSplash } from './components/IntroSplash';
 import { Navbar } from './components/Navbar';
 import { PrivacyPolicyModal } from './components/PrivacyPolicyModal';
 import { ProductModal } from './components/ProductModal';
@@ -45,6 +47,16 @@ export default function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [modalProduct, setModalProduct] = useState<Product | null>(null);
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
+
+  useEffect(() => {
+    if (!showIntro) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [showIntro]);
 
   useEffect(() => {
     try {
@@ -207,6 +219,10 @@ export default function App() {
         isOpen={privacyOpen}
         onClose={() => setPrivacyOpen(false)}
       />
+
+      <AnimatePresence>
+        {showIntro && <IntroSplash onEnter={() => setShowIntro(false)} />}
+      </AnimatePresence>
     </div>
   );
 }

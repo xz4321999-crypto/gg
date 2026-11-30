@@ -138,8 +138,8 @@ export const CategoriesBrandsPage: React.FC<CategoriesBrandsPageProps> = ({
               เลือกหมวดหมู่อุปกรณ์และดูสินค้าแยกตามยี่ห้อ
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-[#CBD5E1]">
-              กระจายสินค้าทั้งหมดในร้านครบทั้ง {PRODUCTS.length} รุ่นลงใน 4 โหมดอุปกรณ์อย่างครบถ้วน
-              ทุกยี่ห้อในแต่ละโหมดมีสินค้าครบ 10 รุ่นแท้ กดเลือกโหมดและยี่ห้อด้านล่างได้ทันที
+              รวมสินค้าทั้งหมดในร้านครบทั้ง {PRODUCTS.length} รุ่น แยกเป็น 4 โหมดอุปกรณ์และรายชื่อยี่ห้อ
+              พร้อมจำนวนรุ่นที่ตรงตามสินค้าจริง กดเลือกโหมดและยี่ห้อด้านล่างได้ทันที
             </p>
           </div>
           <button
@@ -212,8 +212,8 @@ export const CategoriesBrandsPage: React.FC<CategoriesBrandsPageProps> = ({
             </div>
           </div>
           <span className="font-mono-num text-xs font-semibold text-[#D6B45A]">
-            {brands.length} ยี่ห้อในหมวดนี้ · ยี่ห้อละ 10 รุ่น (รวม{' '}
-            {brands.reduce((sum, b) => sum + b.productCount, 0)} รุ่น)
+            {brands.length} ยี่ห้อในหมวดนี้ · รวม{' '}
+            {brands.reduce((sum, b) => sum + b.productCount, 0)} รุ่น
           </span>
         </div>
 
@@ -234,7 +234,10 @@ export const CategoriesBrandsPage: React.FC<CategoriesBrandsPageProps> = ({
                     : 'border-[#D6B45A]/55 bg-[#0B192C] text-white hover:border-[#00E5FF] hover:text-[#00E5FF]'
                 }`}
               >
-                <span>{b.brand}</span>
+                <span>
+                  {b.brand}{' '}
+                  <span className="font-mono-num text-xs opacity-80">({b.productCount})</span>
+                </span>
               </button>
             );
           })}

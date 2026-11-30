@@ -3,6 +3,7 @@ import { Menu, ShoppingBag, X } from 'lucide-react';
 import { STORE_ASSETS } from '../data/catalog';
 import { PageId } from '../types';
 import { StoreImage } from './ProductVisual';
+import { RgbLightStrip } from './RgbLightStrip';
 
 interface NavbarProps {
   activePage: PageId;
@@ -137,6 +138,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </nav>
       )}
+      <RgbLightStrip variant="edge" />
     </header>
   );
 };

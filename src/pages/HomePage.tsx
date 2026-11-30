@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -25,10 +25,11 @@ import {
 } from 'lucide-react';
 import { CATEGORIES, PRODUCTS, STORE_ASSETS, STORE_CONTACT } from '../data/catalog';
 import { CartItem, CategoryId, PageId, Product } from '../types';
-import { formatThb } from '../utils/promotions';
+import { HeroBestsellersCarousel } from '../components/HeroBestsellersCarousel';
 import { ConsultationModal, QuotationModal } from '../components/HomepageModals';
 import { PeripheralsShowcaseCarousel } from '../components/PeripheralsShowcaseCarousel';
-import { ProductVisual, StoreImage } from '../components/ProductVisual';
+import { StoreImage } from '../components/ProductVisual';
+import { RgbLightStrip } from '../components/RgbLightStrip';
 
 interface HomePageProps {
   onNavigate: (page: PageId) => void;
@@ -185,18 +186,6 @@ export const HomePage: React.FC<HomePageProps> = ({
   const [consultOpen, setConsultOpen] = useState(false);
   const [quoteOpen, setQuoteOpen] = useState(false);
 
-  const signatureProducts = useMemo(() => {
-    const ids = [
-      'logitech-g-pro-x-superlight-2',
-      'keychron-k2-max',
-      'hyperx-cloud-iii-wired',
-      'benq-screenbar-halo-2',
-    ];
-    return ids
-      .map((id) => PRODUCTS.find((p) => p.id === id))
-      .filter((p): p is Product => Boolean(p));
-  }, []);
-
   const openReviewedProduct = (productId: string) => {
     const found = PRODUCTS.find((p) => p.id === productId);
     if (found) onSelectProduct(found);
@@ -288,60 +277,18 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
             </div>
 
-            {/* Right Promotional Banner & Quick Hardware Picks */}
-            <div className="flex flex-col justify-between gap-4 lg:col-span-6">
-              <div className="relative overflow-hidden rounded-xl border border-[#D6B45A] bg-[#152A42]">
-                <div className="aspect-[16/10] w-full overflow-hidden">
-                  <StoreImage
-                    src={STORE_ASSETS.hero}
-                    alt="โปรโมชั่นอุปกรณ์เกมมิ่งเกียร์และอุปกรณ์จัดโต๊ะคอม GEAR PRO STORE"
-                    loading="eager"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <div className="border-t border-[#D6B45A]/45 bg-[#0B192C]/90 px-5 py-3.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#D6B45A]">
-                      PRO PERIPHERALS SHOWCASE
-                    </span>
-                    <span className="text-xs text-[#00E5FF]">
-                      เฉพาะอุปกรณ์เสริมคอมพิวเตอร์และเกมมิ่งเกียร์
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* 4 Signature Clickable Hardware Picks */}
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {signatureProducts.map((product) => (
-                  <button
-                    key={product.id}
-                    type="button"
-                    onClick={() => onSelectProduct(product)}
-                    className="group overflow-hidden rounded-lg border border-[#D6B45A]/60 bg-[#152A42] p-2.5 text-left transition-all hover:border-[#00E5FF]"
-                  >
-                    <div className="aspect-[4/3] overflow-hidden rounded bg-[#0B192C]">
-                      <ProductVisual
-                        src={product.image}
-                        alt={product.name}
-                        category={product.category}
-                        loading="eager"
-                        className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
-                      />
-                    </div>
-                    <p className="mt-2 truncate text-xs font-semibold text-white group-hover:text-[#00E5FF]">
-                      {product.name}
-                    </p>
-                    <p className="font-mono-num text-xs font-bold text-[#D6B45A]">
-                      ฿{formatThb(product.price)}
-                    </p>
-                  </button>
-                ))}
-              </div>
+            {/* Right Bestsellers Carousel (9 categories x 5 products each) */}
+            <div className="lg:col-span-6">
+              <HeroBestsellersCarousel
+                onSelectProduct={onSelectProduct}
+                onAddToCart={onAddToCart}
+              />
             </div>
           </div>
         </div>
       </section>
+
+      <RgbLightStrip />
 
       {/* =================================================================== */}
       {/* Section 2: About Us & Unique Value (เกี่ยวกับเรา / จุดเด่นของธุรกิจ) */}
@@ -500,6 +447,8 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
       </section>
+
+      <RgbLightStrip />
 
       {/* =================================================================== */}
       {/* Section 4: Social Proof & Testimonials (ผลงาน ความน่าเชื่อถือ และรีวิว) */}
@@ -662,6 +611,8 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
       </section>
+
+      <RgbLightStrip />
 
       {/* =================================================================== */}
       {/* Section 6: Call to Action (ส่วนกระตุ้นการตัดสินใจ - CTA)             */}

@@ -3,6 +3,7 @@ import { Mail, MapPin, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
 import { STORE_ASSETS, STORE_CONTACT } from '../data/catalog';
 import { PageId } from '../types';
 import { StoreImage } from './ProductVisual';
+import { RgbLightStrip } from './RgbLightStrip';
 
 interface FooterProps {
   onNavigate: (page: PageId) => void;
@@ -16,7 +17,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenPrivacyPolicy 
   };
 
   return (
-    <footer className="border-t border-[#D6B45A]/50 bg-[#081220] text-[#CBD5E1]">
+    <footer className="bg-[#081220] text-[#CBD5E1]">
+      <RgbLightStrip variant="edge" />
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           {/* Brand */}

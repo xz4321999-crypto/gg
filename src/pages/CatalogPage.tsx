@@ -13,6 +13,7 @@ import { formatThb } from '../utils/promotions';
 import { BestsellerCarousel } from '../components/BestsellerCarousel';
 import { BestsellersSection } from '../components/BestsellersSection';
 import { ProductVisual } from '../components/ProductVisual';
+import { RgbLightStrip } from '../components/RgbLightStrip';
 
 interface CatalogPageProps {
   selectedCategory: CategoryId;
@@ -247,7 +248,9 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
         onSelectProduct={onSelectProduct}
       />
 
-      {/* Full Catalog Section (4 Sub-Categories, 10 real items per brand) */}
+      <RgbLightStrip />
+
+      {/* Full Catalog Section */}
       <section id="catalog-browser" className="py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">

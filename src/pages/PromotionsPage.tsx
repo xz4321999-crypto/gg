@@ -157,7 +157,7 @@ export const PromotionsPage: React.FC<PromotionsPageProps> = ({
               1 – 15 JAN 2027 · แถมฟรี SteelSeries QcK Mousepad
             </p>
             <h2 className="mt-1 font-display text-xl font-bold text-white sm:text-2xl">
-              หูฟังไร้สายที่ร่วมรายการรับฟรีแผ่นรองเมาส์ SteelSeries QcK
+              หูฟังไร้สายที่ร่วมรายการรับฟรีแผ่นรองเมาส์ SteelSeries QcK ({wirelessHeadsets.length} รุ่น)
             </h2>
           </div>
           <button
