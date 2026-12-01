@@ -12,9 +12,11 @@ import {
   Phone,
   Plus,
   QrCode,
+  RotateCcw,
   ShoppingBag,
   Trash2,
   Truck,
+  XCircle,
 } from 'lucide-react';
 import { PRODUCTS, STORE_ASSETS, STORE_CONTACT } from '../data/catalog';
 import { CartItem, OrderReceipt, PageId, Product } from '../types';
@@ -23,6 +25,7 @@ import {
   formatThb,
   generatePromptPayPayload,
 } from '../utils/promotions';
+import { CancelOrderModal } from '../components/CancelOrderModal';
 import { ProductVisual, StoreImage } from '../components/ProductVisual';
 
 interface CheckoutPageProps {
@@ -51,6 +54,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   const [copiedBank, setCopiedBank] = useState(false);
   const [formError, setFormError] = useState('');
   const [receipt, setReceipt] = useState<OrderReceipt | null>(null);
+  const [cancelModalOpen, setCancelModalOpen] = useState(false);
+  const [draftCancelledNotice, setDraftCancelledNotice] = useState<string | null>(null);
 
   const summary = calculateCartSummary(cart, deliveryMethod);
 
@@ -115,29 +120,97 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       freeGiftName: summary.freeGiftName,
     };
 
-    setReceipt(newReceipt);
+    setReceipt({ ...newReceipt, status: 'confirmed' });
+    setDraftCancelledNotice(null);
     onClearCart();
   };
 
+  const handleConfirmCancelOrder = ({
+    reason,
+    restoreToCart,
+  }: {
+    reason: string;
+    restoreToCart: boolean;
+  }) => {
+    setCancelModalOpen(false);
+
+    if (receipt) {
+      if (restoreToCart) {
+        receipt.items.forEach((item) => onAddToCart(item.product, item.quantity));
+      }
+      setReceipt({
+        ...receipt,
+        status: 'cancelled',
+        cancelledAt: new Date().toLocaleString('th-TH'),
+        cancelReason: reason,
+      });
+      return;
+    }
+
+    onClearCart();
+    setCustomerName('');
+    setCustomerPhone('');
+    setAddress('');
+    setFormError('');
+    setDraftCancelledNotice(`ยกเลิกคำสั่งซื้อเรียบร้อยแล้ว (เหตุผล: ${reason})`);
+  };
+
   if (receipt) {
+    const isCancelled = receipt.status === 'cancelled';
+    const receiptItemCount = receipt.items.reduce((sum, item) => sum + item.quantity, 0);
+
     return (
       <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="rounded-xl border border-[#D6B45A] bg-[#152A42] p-7 sm:p-10">
-          <div className="flex items-center gap-3 text-[#00E5FF]">
-            <CheckCircle2 className="h-8 w-8 shrink-0" />
+        <div
+          className={`rounded-xl border bg-[#152A42] p-7 sm:p-10 ${
+            isCancelled ? 'border-[#EF4444]/85' : 'border-[#D6B45A]'
+          }`}
+        >
+          <div
+            className={`flex items-center gap-3 ${
+              isCancelled ? 'text-[#F87171]' : 'text-[#00E5FF]'
+            }`}
+          >
+            {isCancelled ? (
+              <XCircle className="h-8 w-8 shrink-0" />
+            ) : (
+              <CheckCircle2 className="h-8 w-8 shrink-0" />
+            )}
             <div>
-              <p className="text-xs font-semibold text-[#D6B45A]">ORDER CONFIRMED</p>
+              <p
+                className={`text-xs font-semibold ${
+                  isCancelled ? 'text-[#F87171]' : 'text-[#D6B45A]'
+                }`}
+              >
+                {isCancelled ? 'ORDER CANCELLED' : 'ORDER CONFIRMED'}
+              </p>
               <h1 className="font-display text-2xl font-bold text-white">
-                ยืนยันคำสั่งซื้อเรียบร้อย #{receipt.orderId}
+                {isCancelled
+                  ? `ยกเลิกคำสั่งซื้อเรียบร้อย #${receipt.orderId}`
+                  : `ยืนยันคำสั่งซื้อเรียบร้อย #${receipt.orderId}`}
               </h1>
             </div>
           </div>
 
-          <p className="mt-4 text-sm text-[#CBD5E1]">
-            ขอบคุณคุณ <strong className="text-white">{receipt.customerName}</strong> ที่สั่งซื้อกับ{' '}
-            <strong className="text-[#D6B45A]">GEAR PRO STORE</strong> ทีมงานจะตรวจสอบยอดชำระและแจ้งเลขพัสดุหรือนัดรับสินค้าทางโทรศัพท์{' '}
-            <span className="font-mono-num text-white">{receipt.customerPhone}</span>
-          </p>
+          {isCancelled ? (
+            <div className="mt-4 rounded-lg border border-[#EF4444]/45 bg-[#450A0A]/40 p-4 text-sm text-[#FECACA]">
+              <p>
+                คำสั่งซื้อหมายเลข <strong className="font-mono-num text-white">#{receipt.orderId}</strong>{' '}
+                ถูกยกเลิกเมื่อ <span className="font-mono-num">{receipt.cancelledAt}</span>
+              </p>
+              {receipt.cancelReason && (
+                <p className="mt-1 text-xs text-[#CBD5E1]">
+                  เหตุผลในการยกเลิก: <span className="text-white">{receipt.cancelReason}</span>
+                </p>
+              )}
+            </div>
+          ) : (
+            <p className="mt-4 text-sm text-[#CBD5E1]">
+              ขอบคุณคุณ <strong className="text-white">{receipt.customerName}</strong> ที่สั่งซื้อกับ{' '}
+              <strong className="text-[#D6B45A]">GEAR PRO STORE</strong> ทีมงานจะตรวจสอบยอดชำระและแจ้งเลขพัสดุหรือนัดรับสินค้าทางโทรศัพท์{' '}
+              <span className="font-mono-num text-white">{receipt.customerPhone}</span>
+            </p>
+          )}
 
           <div className="mt-6 space-y-2 rounded-lg border border-[#D6B45A]/45 bg-[#0B192C] p-5 text-sm">
             <div className="flex justify-between">
@@ -201,19 +274,52 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
             </div>
           </div>
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => {
                 setReceipt(null);
                 onNavigate(PageId.Catalog);
               }}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#D6B45A] bg-gradient-to-r from-[#2196F3] to-[#D946EF] px-6 py-2.5 text-sm font-semibold text-white hover:brightness-110"
+              className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-lg border border-[#D6B45A] bg-gradient-to-r from-[#2196F3] to-[#D946EF] px-6 py-2.5 text-sm font-semibold text-white hover:brightness-110"
             >
               กลับไปหน้าสินค้าทั้งหมด
             </button>
+
+            {isCancelled ? (
+              <button
+                type="button"
+                onClick={() => {
+                  receipt.items.forEach((item) => onAddToCart(item.product, item.quantity));
+                  setReceipt(null);
+                }}
+                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#00E5FF]/60 bg-[#0B192C] px-5 py-2.5 text-sm font-semibold text-[#00E5FF] transition-colors hover:border-[#00E5FF] hover:text-white"
+              >
+                <RotateCcw className="h-4 w-4" />
+                <span>นำสินค้าชุดนี้กลับใส่ตะกร้า</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setCancelModalOpen(true)}
+                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#EF4444]/75 bg-[#450A0A]/60 px-5 py-2.5 text-sm font-semibold text-[#FCA5A5] transition-colors hover:border-[#EF4444] hover:bg-[#7F1D1D] hover:text-white"
+              >
+                <XCircle className="h-4 w-4" />
+                <span>ยกเลิกออเดอร์</span>
+              </button>
+            )}
           </div>
         </div>
+
+        <CancelOrderModal
+          isOpen={cancelModalOpen}
+          mode="confirmed"
+          orderId={receipt.orderId}
+          itemCount={receiptItemCount}
+          totalAmount={receipt.total}
+          onClose={() => setCancelModalOpen(false)}
+          onConfirmCancel={handleConfirmCancelOrder}
+        />
       </div>
     );
   }
@@ -265,6 +371,25 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 + เลือกสินค้าเพิ่ม
               </button>
             </div>
+
+            {draftCancelledNotice && (
+              <div
+                role="status"
+                className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-[#EF4444]/60 bg-[#450A0A]/50 px-4 py-3 text-xs text-[#FECACA]"
+              >
+                <span className="flex items-center gap-2">
+                  <XCircle className="h-4 w-4 shrink-0 text-[#F87171]" />
+                  <span>{draftCancelledNotice}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setDraftCancelledNotice(null)}
+                  className="shrink-0 cursor-pointer text-[11px] font-semibold text-white/80 hover:text-white"
+                >
+                  ปิด
+                </button>
+              </div>
+            )}
 
             {cart.length === 0 ? (
               <div className="py-8 text-center">
@@ -619,13 +744,26 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
               </div>
             )}
 
-            <button
-              type="submit"
-              form="checkout-form"
-              className="mt-5 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg border border-[#D6B45A] bg-gradient-to-r from-[#2196F3] to-[#D946EF] px-6 py-3 text-sm font-bold text-white transition-all hover:brightness-110"
-            >
-              <span>ยืนยันคำสั่งซื้อ (฿{formatThb(summary.total)})</span>
-            </button>
+            <div className="mt-5 space-y-2.5">
+              <button
+                type="submit"
+                form="checkout-form"
+                className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#D6B45A] bg-gradient-to-r from-[#2196F3] to-[#D946EF] px-6 py-3 text-sm font-bold text-white transition-all hover:brightness-110"
+              >
+                <span>ยืนยันคำสั่งซื้อ (฿{formatThb(summary.total)})</span>
+              </button>
+
+              {cart.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setCancelModalOpen(true)}
+                  className="inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#EF4444]/65 bg-[#0B192C]/85 px-5 py-2.5 text-xs font-bold text-[#FCA5A5] transition-colors hover:border-[#EF4444] hover:bg-[#450A0A]/70 hover:text-white"
+                >
+                  <XCircle className="h-4 w-4" />
+                  <span>ยกเลิกออเดอร์</span>
+                </button>
+              )}
+            </div>
           </section>
 
           {/* Direct Contact Links */}
@@ -669,6 +807,14 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
           </section>
         </div>
       </div>
+      <CancelOrderModal
+        isOpen={cancelModalOpen}
+        mode="draft"
+        itemCount={summary.totalItems}
+        totalAmount={summary.total}
+        onClose={() => setCancelModalOpen(false)}
+        onConfirmCancel={handleConfirmCancelOrder}
+      />
     </div>
   );
 };

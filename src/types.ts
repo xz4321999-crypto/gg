@@ -1,6 +1,7 @@
 export enum PageId {
   Home = 'home',
   Catalog = 'catalog',
+  Bestsellers = 'bestsellers',
   CategoriesBrands = 'categories-brands',
   Promotions = 'promotions',
   Checkout = 'checkout',
@@ -93,4 +94,7 @@ export interface OrderReceipt {
   shippingFee: number;
   total: number;
   freeGiftName: string | null;
+  status?: 'confirmed' | 'cancelled';
+  cancelledAt?: string;
+  cancelReason?: string;
 }

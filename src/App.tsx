@@ -13,6 +13,7 @@ import { Navbar } from './components/Navbar';
 import { PrivacyPolicyModal } from './components/PrivacyPolicyModal';
 import { ProductModal } from './components/ProductModal';
 import { PRODUCTS } from './data/catalog';
+import { AllBestsellersPage } from './pages/AllBestsellersPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { CategoriesBrandsPage } from './pages/CategoriesBrandsPage';
 import { CheckoutPage } from './pages/CheckoutPage';
@@ -20,12 +21,14 @@ import { ContactPage } from './pages/ContactPage';
 import { HomePage } from './pages/HomePage';
 import { PromotionsPage } from './pages/PromotionsPage';
 import { CartItem, CategoryId, PageId, Product } from './types';
+import { SevenGroupId } from './utils/productTypes';
 
 const CART_STORAGE_KEY = 'gear_pro_store_cart_v1';
 
 export default function App() {
   const [activePage, setActivePage] = useState<PageId>(PageId.Home);
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>(CategoryId.All);
+  const [selectedBestsellerGroup, setSelectedBestsellerGroup] = useState<'ALL' | SevenGroupId>('ALL');
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
       const saved = localStorage.getItem(CART_STORAGE_KEY);
@@ -162,6 +165,12 @@ export default function App() {
     }, 80);
   };
 
+  const handleSelectBestsellerGroup = (group: 'ALL' | SevenGroupId) => {
+    setSelectedBestsellerGroup(group);
+    setActivePage(PageId.Bestsellers);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
@@ -169,6 +178,8 @@ export default function App() {
       <Navbar
         activePage={activePage}
         onNavigate={setActivePage}
+        selectedBestsellerGroup={selectedBestsellerGroup}
+        onSelectBestsellerGroup={handleSelectBestsellerGroup}
         cartCount={totalCartCount}
         onOpenCart={() => setCartOpen(true)}
       />
@@ -195,6 +206,15 @@ export default function App() {
             onAddToCart={handleAddToCart}
             onSelectProduct={setModalProduct}
             onNavigate={setActivePage}
+          />
+        )}
+
+        {activePage === PageId.Bestsellers && (
+          <AllBestsellersPage
+            selectedGroup={selectedBestsellerGroup}
+            onSelectGroup={setSelectedBestsellerGroup}
+            onAddToCart={handleAddToCart}
+            onSelectProduct={setModalProduct}
           />
         )}
 

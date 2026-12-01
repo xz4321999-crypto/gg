@@ -75,6 +75,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenPrivacyPolicy 
               <li>
                 <button
                   type="button"
+                  onClick={() => handleNav(PageId.Bestsellers)}
+                  className="hover:text-white transition-colors"
+                >
+                  สินค้าขายดีทั้งหมด (7 ประเภท)
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
                   onClick={() => handleNav(PageId.CategoriesBrands)}
                   className="hover:text-white transition-colors"
                 >
