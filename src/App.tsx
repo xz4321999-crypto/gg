@@ -34,25 +34,7 @@ export default function App() {
   const [activePage, setActivePage] = useState<PageId>(PageId.Home);
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>(CategoryId.All);
   const [selectedBestsellerGroup, setSelectedBestsellerGroup] = useState<'ALL' | SevenGroupId>('ALL');
-  const [cart, setCart] = useState<CartItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(CART_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as CartItem[];
-        return parsed
-          .map((item) => {
-            const fresh = PRODUCTS.find((p) => p.id === item?.product?.id);
-            return fresh
-              ? { product: fresh, quantity: Math.max(1, Number(item.quantity) || 1) }
-              : null;
-          })
-          .filter((item): item is CartItem => Boolean(item));
-      }
-    } catch {
-      // Ignore storage read errors
-    }
-    return [];
-  });
+  const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [modalProduct, setModalProduct] = useState<Product | null>(null);
   const [privacyOpen, setPrivacyOpen] = useState(false);
@@ -119,12 +101,38 @@ export default function App() {
   }, [showIntro]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
-    } catch {
-      // Ignore storage write errors
-    }
-  }, [cart]);
+    const clearPersistedCart = () => {
+      try {
+        localStorage.removeItem(CART_STORAGE_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+    };
+
+    const resetCartOnExit = () => {
+      clearPersistedCart();
+      setCart([]);
+      setCartOpen(false);
+      setToasts([]);
+    };
+
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        resetCartOnExit();
+      }
+    };
+
+    clearPersistedCart();
+    window.addEventListener('pagehide', resetCartOnExit);
+    window.addEventListener('beforeunload', resetCartOnExit);
+    window.addEventListener('pageshow', handlePageShow);
+
+    return () => {
+      window.removeEventListener('pagehide', resetCartOnExit);
+      window.removeEventListener('beforeunload', resetCartOnExit);
+      window.removeEventListener('pageshow', handlePageShow);
+    };
+  }, []);
 
   const handleAddToCart = (product: Product, quantity = 1) => {
     setCart((prev) => {
