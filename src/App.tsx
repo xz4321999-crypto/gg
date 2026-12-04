@@ -12,6 +12,11 @@ import { IntroSplash } from './components/IntroSplash';
 import { Navbar } from './components/Navbar';
 import { PrivacyPolicyModal } from './components/PrivacyPolicyModal';
 import { ProductModal } from './components/ProductModal';
+import {
+  YOUTUBE_PLAYLIST,
+  YouTubeMusicPlayer,
+  YouTubeMusicPlayerHandle,
+} from './components/YouTubeMusicPlayer';
 import { PRODUCTS } from './data/catalog';
 import { AllBestsellersPage } from './pages/AllBestsellersPage';
 import { CatalogPage } from './pages/CatalogPage';
@@ -52,8 +57,41 @@ export default function App() {
   const [modalProduct, setModalProduct] = useState<Product | null>(null);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [showIntro, setShowIntro] = useState(true);
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const [musicVolume, setMusicVolume] = useState(70);
+  const [activeTrackIndex, setActiveTrackIndex] = useState(0);
   const [toasts, setToasts] = useState<CartToastItem[]>([]);
   const toastTimersRef = useRef<Record<string, number>>({});
+  const musicPlayerRef = useRef<YouTubeMusicPlayerHandle>(null);
+
+  const handleToggleMusic = useCallback(() => {
+    if (isMusicPlaying) {
+      musicPlayerRef.current?.pause();
+      setIsMusicPlaying(false);
+    } else {
+      musicPlayerRef.current?.play(activeTrackIndex);
+      setIsMusicPlaying(true);
+    }
+  }, [isMusicPlaying, activeTrackIndex]);
+
+  const handleSelectTrack = useCallback((index: number) => {
+    setActiveTrackIndex(index);
+    setIsMusicPlaying(true);
+    musicPlayerRef.current?.selectTrack(index);
+  }, []);
+
+  const handleNextTrack = useCallback(() => {
+    const nextIndex = (activeTrackIndex + 1) % YOUTUBE_PLAYLIST.length;
+    handleSelectTrack(nextIndex);
+  }, [activeTrackIndex, handleSelectTrack]);
+
+  const handleChangeMusicVolume = useCallback((delta: number) => {
+    setMusicVolume((prev) => {
+      const next = Math.max(0, Math.min(100, prev + delta));
+      musicPlayerRef.current?.setVolume(next);
+      return next;
+    });
+  }, []);
 
   const dismissToast = useCallback((id: string) => {
     const timer = toastTimersRef.current[id];
@@ -182,6 +220,13 @@ export default function App() {
         onSelectBestsellerGroup={handleSelectBestsellerGroup}
         cartCount={totalCartCount}
         onOpenCart={() => setCartOpen(true)}
+        isMusicPlaying={isMusicPlaying}
+        onToggleMusic={handleToggleMusic}
+        musicVolume={musicVolume}
+        onChangeMusicVolume={handleChangeMusicVolume}
+        activeTrackIndex={activeTrackIndex}
+        onSelectTrack={handleSelectTrack}
+        onNextTrack={handleNextTrack}
       />
 
       <main className="flex-1">
@@ -288,6 +333,13 @@ export default function App() {
         toasts={toasts}
         onDismiss={dismissToast}
         onOpenCart={() => setCartOpen(true)}
+      />
+
+      <YouTubeMusicPlayer
+        ref={musicPlayerRef}
+        activeTrackIndex={activeTrackIndex}
+        volume={musicVolume}
+        onTrackChange={setActiveTrackIndex}
       />
     </div>
   );
