@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#152A42" />
+      <stop offset="55%" stop-color="#0B192C" />
+      <stop offset="100%" stop-color="#07111E" />
+    </linearGradient>
+    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E5FF" />
+      <stop offset="50%" stop-color="#D6B45A" />
+      <stop offset="100%" stop-color="#D946EF" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FCE38A" />
+      <stop offset="55%" stop-color="#D6B45A" />
+      <stop offset="100%" stop-color="#B89235" />
+    </linearGradient>
+  </defs>
+
+  <!-- Deep navy rounded emblem -->
+  <rect x="3" y="3" width="58" height="58" rx="14" fill="url(#bgGrad)" stroke="url(#borderGrad)" stroke-width="3.5" />
+
+  <!-- Bold geometric esports "G" -->
+  <path
+    d="M 48 22 L 42 15 L 22 15 L 15 22 L 15 42 L 22 49 L 42 49 L 49 42 L 49 30 L 32 30 L 32 37.5 L 41 37.5 L 41 40 L 39 41.5 L 25 41.5 L 23 39.5 L 23 24.5 L 25 22.5 L 39 22.5 L 41.5 25 Z"
+    fill="url(#goldGrad)"
+  />
+
+  <!-- Cyan tech accent on the inner G crossbar -->
+  <rect x="31.5" y="30" width="5" height="7.5" rx="1" fill="#00E5FF" />
+</svg>
