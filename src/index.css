@@ -317,6 +317,23 @@
   }
 }
 
+@keyframes org-stream-t4 {
+  0% {
+    transform: translateY(-110%);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  28% {
+    opacity: 1;
+  }
+  38%, 100% {
+    transform: translateY(180%);
+    opacity: 0;
+  }
+}
+
 @keyframes org-photo-cascade-1 {
   0%, 100% {
     box-shadow: 0 0 8px rgba(255, 215, 0, 0.25);
@@ -362,6 +379,21 @@
   }
 }
 
+@keyframes org-photo-cascade-4 {
+  0%, 20% {
+    box-shadow: 0 0 8px rgba(45, 212, 191, 0.25);
+    border-color: #2dd4bf;
+  }
+  34% {
+    box-shadow: 0 0 28px rgba(255, 224, 102, 0.95), inset 0 0 14px rgba(255, 244, 184, 0.35);
+    border-color: #fffbeb;
+  }
+  52%, 100% {
+    box-shadow: 0 0 10px rgba(45, 212, 191, 0.35);
+    border-color: #2dd4bf;
+  }
+}
+
 .org-stream-t1 {
   animation: org-stream-t1 1.85s linear infinite;
 }
@@ -382,6 +414,10 @@
   animation: org-stream-t3 1.85s linear infinite;
 }
 
+.org-stream-t4 {
+  animation: org-stream-t4 1.85s linear infinite;
+}
+
 .org-photo-cascade-1 {
   animation: org-photo-cascade-1 1.85s ease-in-out infinite;
 }
@@ -392,6 +428,10 @@
 
 .org-photo-cascade-3 {
   animation: org-photo-cascade-3 1.85s ease-in-out infinite;
+}
+
+.org-photo-cascade-4 {
+  animation: org-photo-cascade-4 1.85s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

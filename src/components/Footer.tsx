@@ -44,10 +44,17 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenPrivacyPolicy 
               ศูนย์รวมเมาส์ไร้สาย คีย์บอร์ดเมคานิคอล หูฟังเกมมิ่ง ไมโครโฟนสตูดิโอ และอุปกรณ์จัดโต๊ะคอม
               คัดสรรเฉพาะอุปกรณ์ต่อพ่วงคุณภาพสูงพร้อมรับประกันศูนย์ไทยทุกชิ้น
             </p>
-            <div className="mt-4 flex items-start gap-2 text-xs text-white">
+            <a
+              href={STORE_CONTACT.googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-start gap-2 text-xs text-white transition-colors hover:text-[#00E5FF]"
+            >
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#D6B45A]" />
-              <span>{STORE_CONTACT.locationTh}</span>
-            </div>
+              <span className="underline decoration-[#D6B45A]/50 underline-offset-4">
+                {STORE_CONTACT.locationTh}
+              </span>
+            </a>
           </div>
 
           {/* Navigation */}

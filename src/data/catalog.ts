@@ -268,23 +268,33 @@ export const TEAM_MEMBERS: TeamMember[] = [
   },
   {
     id: 'manager',
-    nameTh: 'คุณณัชพล อินทะนะ',
+    nameTh: 'คุณพรพิพัฒน์ ชมพูทัศน์',
     roleTh: 'ผู้จัดการร้าน (Store Manager)',
     roleEn: 'Store Manager',
     department: 'บริหารจัดการหน้าร้านและโปรโมชั่น',
     bioTh: 'ดูแลภาพรวมการดำเนินงาน สต็อกสินค้า การจัดโปรโมชั่นประจำเดือน และการประสานงานทุกฝ่ายเพื่อให้ลูกค้าได้รับบริการรวดเร็วและประทับใจที่สุด',
     specialty: 'วางแผนโปรโมชั่นและดูแลคุณภาพบริการ',
-    photo: '/assets/aistudio/______________GEAR_PRO_STORE1_e5512b3d.png',
+    photo: '/assets/aistudio/______________________GEAR_PRO_STORE_aa64c2ca.png',
   },
   {
     id: 'staff-sales',
-    nameTh: 'คุณพรพิพัฒน์ ชมพูทัศน์',
+    nameTh: 'คุณณัชพล อินทะนะ',
     roleTh: 'เจ้าหน้าที่ฝ่ายขายออนไลน์และหน้าร้าน',
     roleEn: 'Online & Storefront Sales Specialist',
     department: 'ฝ่ายขายออนไลน์และหน้าร้าน',
     bioTh: 'ให้คำแนะนำการเลือกซื้อเมาส์ตามรูปมือ สวิตช์คีย์บอร์ด และระบบเสียงทั้งหน้าร้านและผ่าน LINE Official Account',
     specialty: 'ให้คำปรึกษาเกมมิ่งเกียร์และการจัดโต๊ะคอม',
-    photo: '/assets/aistudio/______________________________GEAR_PRO_STORE_8d27f435.png',
+    photo: '/assets/aistudio/___________GEAR_PRO_STORE_aacb4bcd.png',
+  },
+  {
+    id: 'staff-sales-2',
+    nameTh: 'คุณเนวิน พันธ์ยุรา',
+    roleTh: 'เจ้าหน้าที่ฝ่ายขายออนไลน์และหน้าร้าน',
+    roleEn: 'Online & Storefront Sales Specialist',
+    department: 'ฝ่ายขายออนไลน์และหน้าร้าน',
+    bioTh: 'ให้คำแนะนำการเลือกซื้อเมาส์ คีย์บอร์ด และอุปกรณ์เกมมิ่งเกียร์ที่เหมาะสมทั้งหน้าร้านและช่องทางออนไลน์ พร้อมดูแลลูกค้าอย่างเป็นกันเอง',
+    specialty: 'ให้คำปรึกษาเกมมิ่งเกียร์และดูแลการสั่งซื้อ',
+    photo: '/assets/aistudio/____________________________GEAR_PRO_cc70489c.png',
   },
   {
     id: 'staff-inventory',
@@ -294,7 +304,17 @@ export const TEAM_MEMBERS: TeamMember[] = [
     department: 'ฝ่ายคลังสินค้าและแพ็กพัสดุ',
     bioTh: 'ตรวจสอบ Serial Number สินค้าทุกชิ้นก่อนจัดส่ง พร้อมแพ็กกันกระแทกหลายชั้นให้ทันรอบตัดยอด 15:00 น. ทุกวัน',
     specialty: 'ตรวจสอบ QC และแพ็กกิ้งปลอดภัย',
-    photo: '/assets/aistudio/__________________________GEAR_PRO_STORE_58b769f9.png',
+    photo: '/assets/aistudio/__________________GEAR_PRO_STORE_acc66163.png',
+  },
+  {
+    id: 'staff-inventory-2',
+    nameTh: 'คุณณัฐวุฒิ ทดไธสง',
+    roleTh: 'เจ้าหน้าที่คลังสินค้าและแพ็กพัสดุ',
+    roleEn: 'Inventory & Packaging Lead',
+    department: 'ฝ่ายคลังสินค้าและแพ็กพัสดุ',
+    bioTh: 'ช่วยตรวจสอบสต็อกสินค้า คัดแยกออเดอร์ และแพ็กกันกระแทกอย่างประณีตเพื่อให้สินค้าถึงมือลูกค้าอย่างปลอดภัยตรงเวลา',
+    specialty: 'ตรวจนับสต็อก QC และแพ็กพัสดุรอบ 15:00 น.',
+    photo: '/assets/aistudio/____________________GEAR_PRO_STORE_8d1c5c3f.png',
   },
   {
     id: 'staff-support',
@@ -306,11 +326,26 @@ export const TEAM_MEMBERS: TeamMember[] = [
     specialty: 'บริการหลังการขายและประสานงานเคลม',
     photo: '/assets/aistudio/d408ad09-d2b3-4edc-a308-b65512bd3196_7fbac07d.png',
   },
+  {
+    id: 'staff-support-2',
+    nameTh: 'คุณพชร ว่องไว',
+    roleTh: 'เจ้าหน้าที่บริการลูกค้าและรับประกันสินค้า',
+    roleEn: 'Customer Support & Warranty Care',
+    department: 'ฝ่ายบริการลูกค้า',
+    bioTh: 'ให้คำปรึกษา ตอบข้อสงสัย ดูแลแก้ไขปัญหาการสั่งซื้อ การรับสินค้าหน้าร้าน และการประสานงานส่งเคลมศูนย์ไทยด้วยความใส่ใจและเป็นกันเอง',
+    specialty: 'บริการหลังการขายและประสานงานเคลม',
+    photo: '/assets/aistudio/____________________________GEAR_PRO_STORE_70bd9603.png',
+  },
 ];
 
 export const STORE_CONTACT = {
   storeName: 'GEAR PRO STORE',
   locationTh: 'วิทยาลัยอาชีวศึกษาเอเซีย (ร้านอยู่ภายในโรงเรียน)',
+  googleMapsUrl:
+    'https://www.google.com/maps/search/?api=1&query=' +
+    encodeURIComponent(
+      'วิทยาลัยอาชีวศึกษาเอเซีย 288 ซอยพัฒนาชนบท 4 ถนนร่มเกล้า เขตลาดกระบัง กรุงเทพมหานคร 10520'
+    ),
   hoursTh: 'เปิดบริการทุกวัน จันทร์ – เสาร์ เวลา 08:30 – 17:30 น.',
   cutoffTh: 'ตัดรอบจัดส่งพัสดุทุกวันเวลา 15:00 น.',
   phones: ['02-888-4590 (หน้าร้าน)', '089-456-7890 (ฝ่ายขาย)', '092-345-6789 (บริการหลังการขาย)'],
