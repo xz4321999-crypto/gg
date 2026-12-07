@@ -264,7 +264,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     department: 'ผู้บริหาร',
     bioTh: 'ผู้ก่อตั้ง GEAR PRO STORE ด้วยความตั้งใจคัดสรรอุปกรณ์คอมพิวเตอร์และเกมมิ่งเกียร์ของแท้ 100% เพื่อให้นักศึกษาและคนรักการแต่งโต๊ะคอมเข้าถึงอุปกรณ์คุณภาพสูงได้ง่ายภายในวิทยาลัย',
     specialty: 'คัดเลือกแบรนด์และมาตรฐานสินค้าของแท้',
-    photo: '/assets/aistudio/____________GEAR_PRO_STORE_7710cc1b.png',
+    photo: '/assets/aistudio/____________G0EAR_PRO_STORE_63eed2e1.png',
   },
   {
     id: 'manager',
