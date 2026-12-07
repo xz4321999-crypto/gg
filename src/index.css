@@ -168,6 +168,36 @@
   animation: flame-aura-pulse 2.2s ease-in-out infinite;
 }
 
+.red-border-runner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 260%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    #35060b 0deg,
+    #991b1b 45deg,
+    #ff1e1e 75deg,
+    #ff7a7a 90deg,
+    #ff1e1e 105deg,
+    #7f1d1d 140deg,
+    #35060b 180deg,
+    #991b1b 225deg,
+    #ff1e1e 255deg,
+    #ff7a7a 270deg,
+    #ff1e1e 285deg,
+    #7f1d1d 320deg,
+    #35060b 360deg
+  );
+  will-change: transform;
+  animation: flame-border-spin 2.4s linear infinite;
+}
+
+.red-border-aura {
+  animation: flame-aura-pulse 2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -78,6 +78,7 @@ export interface TeamMember {
   department: string;
   bioTh: string;
   specialty: string;
+  photo?: string;
 }
 
 export interface OrderReceipt {
