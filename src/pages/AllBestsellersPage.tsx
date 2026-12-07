@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   Check,
+  ChevronDown,
   Eye,
   Flame,
   Headphones,
@@ -10,6 +11,7 @@ import {
   Mic,
   MonitorCog,
   Mouse,
+  Rotate3d,
   Search,
   ShoppingCart,
   Speaker,
@@ -23,6 +25,7 @@ import {
   SevenGroupId,
 } from '../utils/productTypes';
 import { formatThb } from '../utils/promotions';
+import { HeroBestsellersCarousel } from '../components/HeroBestsellersCarousel';
 import { ProductVisual } from '../components/ProductVisual';
 import { RgbLightStrip } from '../components/RgbLightStrip';
 
@@ -52,6 +55,7 @@ export const AllBestsellersPage: React.FC<AllBestsellersPageProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'bestseller' | 'price-asc' | 'price-desc'>('bestseller');
   const [addedMap, setAddedMap] = useState<Record<string, boolean>>({});
+  const [showSpotlight360, setShowSpotlight360] = useState(true);
 
   const handleQuickAdd = (product: Product) => {
     onAddToCart(product, 1);
@@ -171,6 +175,51 @@ export const AllBestsellersPage: React.FC<AllBestsellersPageProps> = ({
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* Toggle Button & 9-Category Bestsellers Carousel with Built-In 360° Viewer */}
+          <div className="mt-6">
+            <button
+              type="button"
+              onClick={() => setShowSpotlight360((prev) => !prev)}
+              aria-expanded={showSpotlight360}
+              className="flex w-full cursor-pointer flex-wrap items-center justify-between gap-3 rounded-xl border border-[#EF4444]/70 bg-gradient-to-r from-[#2A0E16] via-[#152A42] to-[#0B192C] px-5 py-3.5 text-left shadow-[0_0_20px_rgba(239,68,68,0.2)] transition-all hover:border-[#FFD54F]"
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#00E5FF]/60 bg-[#0B192C] text-[#00E5FF]">
+                  <Rotate3d className="h-5 w-5" />
+                </span>
+                <span>
+                  <span className="flex items-center gap-2 font-display text-sm font-extrabold text-white sm:text-base">
+                    <Flame className="h-4 w-4 shrink-0 fill-[#FF5722] text-[#FFD54F]" />
+                    <span>ชมสินค้าขายดี 9 หมวด (หมวดละ 5 รุ่น) แบบ 360 องศา</span>
+                  </span>
+                  <span className="block text-xs text-[#CBD5E1]">
+                    เลือกดูสินค้าแนะนำทั้ง 9 หมวด พร้อมลากหมุนดูรอบตัวสินค้า 360° ได้ทันทีด้านใน
+                  </span>
+                </span>
+              </span>
+
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6B45A]/60 bg-[#0B192C] px-3.5 py-1.5 text-xs font-bold text-[#FFD54F]">
+                <span>{showSpotlight360 ? 'ซ่อนมุมมอง 360°' : 'เปิดดูสินค้า 360°'}</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-200 ${
+                    showSpotlight360 ? 'rotate-180' : ''
+                  }`}
+                />
+              </span>
+            </button>
+
+            {showSpotlight360 && (
+              <div className="mt-5">
+                <HeroBestsellersCarousel
+                  onSelectProduct={onSelectProduct}
+                  onAddToCart={onAddToCart}
+                  enable360Mode
+                  default360Open
+                />
+              </div>
+            )}
           </div>
 
           {/* 7-Category Interactive Tabs & Search/Sort Controls */}

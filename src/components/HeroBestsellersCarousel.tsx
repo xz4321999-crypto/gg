@@ -9,12 +9,14 @@ import {
   Flame,
   Grid,
   Headphones,
+  Image as ImageIcon,
   Keyboard,
   Mic,
   MonitorCog,
   Mouse,
   Pause,
   Play,
+  Rotate3d,
   ShoppingCart,
   Speaker,
   Square,
@@ -22,11 +24,14 @@ import {
 import { PRODUCTS } from '../data/catalog';
 import { Product } from '../types';
 import { formatThb } from '../utils/promotions';
+import { Product360Viewer } from './Product360Viewer';
 import { ProductVisual } from './ProductVisual';
 
 interface HeroBestsellersCarouselProps {
   onSelectProduct: (product: Product) => void;
   onAddToCart: (product: Product, quantity?: number) => void;
+  enable360Mode?: boolean;
+  default360Open?: boolean;
 }
 
 interface BestsellerGroupConfig {
@@ -150,6 +155,8 @@ const BESTSELLER_GROUPS: BestsellerGroupConfig[] = [
 export const HeroBestsellersCarousel: React.FC<HeroBestsellersCarouselProps> = ({
   onSelectProduct,
   onAddToCart,
+  enable360Mode = false,
+  default360Open = false,
 }) => {
   const groups = useMemo(() => {
     const productMap = new Map(PRODUCTS.map((p) => [p.id, p]));
@@ -164,16 +171,17 @@ export const HeroBestsellersCarousel: React.FC<HeroBestsellersCarouselProps> = (
   const [groupIndex, setGroupIndex] = useState(0);
   const [itemIndex, setItemIndex] = useState(0);
   const [direction, setDirection] = useState(1);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(!default360Open);
   const [isHovered, setIsHovered] = useState(false);
   const [addedId, setAddedId] = useState<string | null>(null);
+  const [view360, setView360] = useState(default360Open);
 
   const activeGroup = groups[groupIndex] ?? groups[0];
   const activeItems = activeGroup?.items ?? [];
   const activeProduct = activeItems[itemIndex] ?? activeItems[0];
 
   useEffect(() => {
-    if (!isAutoPlaying || isHovered || groups.length === 0) return;
+    if (!isAutoPlaying || isHovered || view360 || groups.length === 0) return;
 
     const timer = window.setInterval(() => {
       setDirection(1);
@@ -282,6 +290,29 @@ export const HeroBestsellersCarousel: React.FC<HeroBestsellersCarouselProps> = (
               </div>
 
               <div className="flex items-center gap-1.5">
+                {enable360Mode && (
+                  <button
+                    type="button"
+                    onClick={() => setView360((prev) => !prev)}
+                    className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 text-xs font-bold transition-colors ${
+                      view360
+                        ? 'border-[#00E5FF] bg-[#0B192C] text-[#00E5FF] shadow-[0_0_12px_rgba(0,229,255,0.28)]'
+                        : 'border-[#D6B45A]/70 bg-[#0B192C]/90 text-[#FFD54F] hover:border-[#00E5FF] hover:text-white'
+                    }`}
+                  >
+                    {view360 ? (
+                      <>
+                        <ImageIcon className="h-3.5 w-3.5" />
+                        <span>ภาพปกติ</span>
+                      </>
+                    ) : (
+                      <>
+                        <Rotate3d className="h-3.5 w-3.5" />
+                        <span>ดูแบบ 360°</span>
+                      </>
+                    )}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setIsAutoPlaying((prev) => !prev)}
@@ -350,50 +381,14 @@ export const HeroBestsellersCarousel: React.FC<HeroBestsellersCarouselProps> = (
             })}
           </div>
 
-      {/* Main Spotlight Slide Viewport */}
-      <div className="relative h-64 flex-1 overflow-hidden bg-[#0B192C] sm:h-72 lg:min-h-[290px]">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={`${activeGroup.id}-${activeProduct.id}`}
-            initial={{ opacity: 0, x: direction * 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: direction * -24 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="relative h-full w-full"
-          >
-            <ProductVisual
-              src={activeProduct.image}
-              alt={activeProduct.name}
-              category={activeProduct.category}
-              loading="eager"
-              className="h-full w-full object-cover"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B192C] via-[#0B192C]/45 to-transparent"
-            />
+      {/* Main Spotlight Slide Viewport (Standard Photo OR Embedded 360° Turntable) */}
+      {enable360Mode && view360 ? (
+        <div className="bg-[#0B192C] p-4 sm:p-5">
+          <Product360Viewer product={activeProduct} onComplete360={handleNext} />
 
-            {/* On-Image Prev / Next Buttons */}
-            <button
-              type="button"
-              onClick={handlePrev}
-              aria-label="เลื่อนดูสินค้าก่อนหน้า"
-              className="absolute top-1/2 left-3 z-20 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg border border-[#D6B45A]/75 bg-[#0B192C]/80 text-white backdrop-blur-sm transition-colors hover:border-[#00E5FF] hover:text-[#00E5FF]"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={handleNext}
-              aria-label="เลื่อนดูสินค้าถัดไป"
-              className="absolute top-1/2 right-3 z-20 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg border border-[#D6B45A]/75 bg-[#0B192C]/80 text-white backdrop-blur-sm transition-colors hover:border-[#00E5FF] hover:text-[#00E5FF]"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-
-            {/* Slide Info & Actions Overlay */}
-            <div className="absolute right-0 bottom-0 left-0 z-10 p-4 sm:p-5">
-              <div className="flex flex-wrap items-center gap-2 text-sm font-extrabold sm:text-base">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#152A42]/65 px-4 py-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold sm:text-sm">
                 <span className="inline-flex items-center gap-1.5 text-[#FF8A00]">
                   <Flame className="h-4 w-4 fill-[#FF5722] text-[#FFD54F]" />
                   <span>
@@ -405,52 +400,158 @@ export const HeroBestsellersCarousel: React.FC<HeroBestsellersCarouselProps> = (
                 </span>
                 <span className="text-[#00E5FF]">{activeProduct.brand}</span>
               </div>
+              <h3 className="mt-1 truncate font-display text-base font-extrabold text-white sm:text-xl">
+                {activeProduct.name}
+              </h3>
+              <p className="mt-0.5 truncate text-xs text-[#CBD5E1]">
+                {activeProduct.specs[0]} ·{' '}
+                <span className="font-mono-num text-sm font-extrabold text-[#FFD54F]">
+                  ฿{formatThb(activeProduct.price)}
+                </span>
+              </p>
+            </div>
 
-              <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate font-display text-lg font-extrabold text-white sm:text-2xl">
-                    {activeProduct.name}
-                  </h3>
-                  <p className="mt-0.5 truncate text-xs text-[#CBD5E1] sm:text-sm">
-                    {activeProduct.specs[0]} ·{' '}
-                    <span className="font-mono-num text-sm font-extrabold text-[#FFD54F] sm:text-base">
-                      ฿{formatThb(activeProduct.price)}
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onSelectProduct(activeProduct)}
+                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-white/25 bg-[#0B192C]/85 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:border-[#FF8A00]"
+              >
+                <Eye className="h-3.5 w-3.5 text-[#00E5FF]" />
+                <span>ดูสเปก</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickAdd(activeProduct)}
+                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#FFD54F]/70 bg-gradient-to-r from-[#DC2626] via-[#EF4444] to-[#F97316] px-3.5 py-1.5 text-xs font-bold text-white shadow-[0_0_16px_rgba(239,68,68,0.4)] transition-all hover:brightness-110"
+              >
+                {addedId === activeProduct.id ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    <span>เพิ่มแล้ว</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingCart className="h-3.5 w-3.5" />
+                    <span>ใส่ตะกร้า</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="relative h-64 flex-1 overflow-hidden bg-[#0B192C] sm:h-72 lg:min-h-[290px]">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={`${activeGroup.id}-${activeProduct.id}`}
+              initial={{ opacity: 0, x: direction * 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: direction * -24 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="relative h-full w-full"
+            >
+              <ProductVisual
+                src={activeProduct.image}
+                alt={activeProduct.name}
+                category={activeProduct.category}
+                loading="eager"
+                className="h-full w-full object-cover"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B192C] via-[#0B192C]/45 to-transparent"
+              />
+
+              {/* On-Image Prev / Next Buttons */}
+              <button
+                type="button"
+                onClick={handlePrev}
+                aria-label="เลื่อนดูสินค้าก่อนหน้า"
+                className="absolute top-1/2 left-3 z-20 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg border border-[#D6B45A]/75 bg-[#0B192C]/80 text-white backdrop-blur-sm transition-colors hover:border-[#00E5FF] hover:text-[#00E5FF]"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleNext}
+                aria-label="เลื่อนดูสินค้าถัดไป"
+                className="absolute top-1/2 right-3 z-20 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg border border-[#D6B45A]/75 bg-[#0B192C]/80 text-white backdrop-blur-sm transition-colors hover:border-[#00E5FF] hover:text-[#00E5FF]"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+
+              {/* Slide Info & Actions Overlay */}
+              <div className="absolute right-0 bottom-0 left-0 z-10 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center gap-2 text-sm font-extrabold sm:text-base">
+                  <span className="inline-flex items-center gap-1.5 text-[#FF8A00]">
+                    <Flame className="h-4 w-4 fill-[#FF5722] text-[#FFD54F]" />
+                    <span>
+                      ขายดีอันดับ #{itemIndex + 1} · {activeGroup.labelTh}
                     </span>
-                  </p>
+                  </span>
+                  <span aria-hidden="true" className="text-white/40">
+                    ·
+                  </span>
+                  <span className="text-[#00E5FF]">{activeProduct.brand}</span>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onSelectProduct(activeProduct)}
-                    className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-white/25 bg-[#0B192C]/85 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:border-[#FF8A00]"
-                  >
-                    <Eye className="h-3.5 w-3.5 text-[#00E5FF]" />
-                    <span>ดูสเปก</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleQuickAdd(activeProduct)}
-                    className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#FFD54F]/70 bg-gradient-to-r from-[#DC2626] via-[#EF4444] to-[#F97316] px-3.5 py-1.5 text-xs font-bold text-white shadow-[0_0_16px_rgba(239,68,68,0.4)] transition-all hover:brightness-110"
-                  >
-                    {addedId === activeProduct.id ? (
-                      <>
-                        <Check className="h-3.5 w-3.5" />
-                        <span>เพิ่มแล้ว</span>
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingCart className="h-3.5 w-3.5" />
-                        <span>ใส่ตะกร้า</span>
-                      </>
+                <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate font-display text-lg font-extrabold text-white sm:text-2xl">
+                      {activeProduct.name}
+                    </h3>
+                    <p className="mt-0.5 truncate text-xs text-[#CBD5E1] sm:text-sm">
+                      {activeProduct.specs[0]} ·{' '}
+                      <span className="font-mono-num text-sm font-extrabold text-[#FFD54F] sm:text-base">
+                        ฿{formatThb(activeProduct.price)}
+                      </span>
+                    </p>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-2">
+                    {enable360Mode && (
+                      <button
+                        type="button"
+                        onClick={() => setView360(true)}
+                        className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#00E5FF]/60 bg-[#0B192C]/85 px-3 py-1.5 text-xs font-bold text-[#00E5FF] backdrop-blur-sm transition-colors hover:border-[#00E5FF] hover:text-white"
+                      >
+                        <Rotate3d className="h-3.5 w-3.5" />
+                        <span>360°</span>
+                      </button>
                     )}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => onSelectProduct(activeProduct)}
+                      className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-white/25 bg-[#0B192C]/85 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:border-[#FF8A00]"
+                    >
+                      <Eye className="h-3.5 w-3.5 text-[#00E5FF]" />
+                      <span>ดูสเปก</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickAdd(activeProduct)}
+                      className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#FFD54F]/70 bg-gradient-to-r from-[#DC2626] via-[#EF4444] to-[#F97316] px-3.5 py-1.5 text-xs font-bold text-white shadow-[0_0_16px_rgba(239,68,68,0.4)] transition-all hover:brightness-110"
+                    >
+                      {addedId === activeProduct.id ? (
+                        <>
+                          <Check className="h-3.5 w-3.5" />
+                          <span>เพิ่มแล้ว</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingCart className="h-3.5 w-3.5" />
+                          <span>ใส่ตะกร้า</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          </motion.div>
-        </AnimatePresence>
-      </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      )}
 
       {/* 5 Bestseller Thumbnails for Active Category */}
       <div className="grid grid-cols-5 gap-2 border-t border-[#EF4444]/40 bg-[#0B192C] p-2.5">

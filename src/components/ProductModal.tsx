@@ -1,7 +1,18 @@
-import React, { useState } from 'react';
-import { Check, Minus, Package, Plus, ShieldCheck, ShoppingCart, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  Check,
+  Image as ImageIcon,
+  Minus,
+  Package,
+  Plus,
+  Rotate3d,
+  ShieldCheck,
+  ShoppingCart,
+  X,
+} from 'lucide-react';
 import { Product } from '../types';
 import { formatThb } from '../utils/promotions';
+import { Product360Viewer } from './Product360Viewer';
 import { ProductVisual } from './ProductVisual';
 
 interface ProductModalProps {
@@ -17,6 +28,12 @@ export const ProductModal: React.FC<ProductModalProps> = ({
 }) => {
   const [quantity, setQuantity] = useState(1);
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const [viewMode, setViewMode] = useState<'photo' | '360'>('photo');
+
+  useEffect(() => {
+    setQuantity(1);
+    setViewMode('photo');
+  }, [product?.id]);
 
   if (!product) return null;
 
@@ -48,18 +65,46 @@ export const ProductModal: React.FC<ProductModalProps> = ({
         </button>
 
         <div className="grid grid-cols-1 lg:grid-cols-12">
-          {/* Left: Product Image */}
+          {/* Left: Product Image or Interactive 360° Turntable */}
           <div className="border-b border-[#D6B45A]/30 bg-[#0B192C] p-6 lg:col-span-5 lg:border-r lg:border-b-0">
-            <div className="aspect-[4/3] overflow-hidden rounded-lg border border-[#D6B45A]/40 bg-[#0B192C]">
-              <ProductVisual
-                key={product.id}
-                src={product.image}
-                alt={product.name}
-                category={product.category}
-                loading="eager"
-                className="h-full w-full object-cover"
-              />
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setViewMode((m) => (m === '360' ? 'photo' : '360'))}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  viewMode === '360'
+                    ? 'border-[#00E5FF] bg-[#152A42] text-[#00E5FF]'
+                    : 'border-[#D6B45A]/60 bg-[#152A42]/60 text-[#D6B45A] hover:border-[#00E5FF] hover:text-white'
+                }`}
+              >
+                {viewMode === '360' ? (
+                  <>
+                    <ImageIcon className="h-3.5 w-3.5" />
+                    <span>ดูภาพปกติ</span>
+                  </>
+                ) : (
+                  <>
+                    <Rotate3d className="h-3.5 w-3.5" />
+                    <span>ดูสินค้าแบบ 360 องศา</span>
+                  </>
+                )}
+              </button>
             </div>
+
+            {viewMode === '360' ? (
+              <Product360Viewer product={product} compact />
+            ) : (
+              <div className="aspect-[4/3] overflow-hidden rounded-lg border border-[#D6B45A]/40 bg-[#0B192C]">
+                <ProductVisual
+                  key={product.id}
+                  src={product.image}
+                  alt={product.name}
+                  category={product.category}
+                  loading="eager"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            )}
 
             <div className="mt-5 space-y-2.5 text-xs text-[#CBD5E1]">
               <div className="flex items-start gap-2.5">
